@@ -1,0 +1,188 @@
+<title>产品方法知识地图</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference map in the same series as the chapter 3 map
+   IDEA a delivery route: evidence feeds a four-station main line, the line splits into pushing delivery and life after launch, bad cases loop back to acceptance, communication is the track bed
+   PICTURE the route map: three evidence gates, four big stations with an AI extra step each, two zones below, a loop strip, the bed
+   COLOUR white ground, ink #10223a, sky #4fb3e8 band and zone tint, orange #ff7a1a marks the main line and the loop; night #0b1726
+   TYPE Outfit for codes and figures + Noto Sans SC for text
+   LAYOUT laptop: band with title and figures, gates in a row, four stations in a row, two zones side by side, bed; phone: one column, arrows turn down */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e4eef8);--muted:light-dark(#4b5d73,#9db2c8);
+--band:light-dark(#4fb3e8,#0f3352);--bandink:light-dark(#08182b,#e8f4fc);
+--zone:light-dark(#e9f6fd,#10273d);--app:light-dark(#f1f2f5,#151f2c);--card:light-dark(#ffffff,#0d1d30);
+--line:light-dark(#c9e2f1,#24425f);--gate:light-dark(#f6f8fb,#122236);
+--hot:light-dark(#f26a0d,#ff8f3d);--blue:light-dark(#1468a8,#5cbcef);--code:light-dark(#1468a8,#7cc8f2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.code{font-family:Outfit,"Noto Sans SC",sans-serif;font-weight:600;color:var(--code);white-space:nowrap}
+.hero{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+.lede{font-size:17px;margin:0;max-width:36em}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.figs div{border-top:2px solid currentColor;padding-top:8px}
+.figs b{display:block;font:600 clamp(30px,3.6vw,44px)/1 Outfit,sans-serif}
+.figs span{font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted);margin-bottom:16px;align-items:center}
+.tier{display:inline-block;font-size:12px;font-weight:500;border-radius:999px;padding:0 8px;line-height:20px;white-space:nowrap;border:1px solid var(--muted);color:var(--muted)}
+.tier.do{background:var(--hot);border-color:var(--hot);color:#fff}
+.tier.say{border-color:var(--blue);color:var(--blue)}
+.lab{font-size:15px;font-weight:700;margin:0 0 8px}
+.lab span{font-weight:400;color:var(--muted);font-size:14px;margin-left:8px}
+.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gate{background:var(--gate);border:1px dashed var(--muted);border-radius:12px;padding:12px 14px}
+.flow{text-align:center;color:var(--muted);font-size:14px;margin:10px 0}
+.t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.t .n{font-size:16px;font-weight:700;flex:1}
+.gate p,.st p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.gate p b,.st p b{color:var(--ink);font-weight:500}
+.main{background:var(--zone);border-radius:16px;padding:14px;border-top:5px solid var(--hot)}
+.stations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px}
+.big{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:flex;flex-direction:column}
+.big:not(:last-child)::after{content:"→";position:absolute;right:-24px;top:16px;font:600 20px/1 Outfit,sans-serif;color:var(--hot)}
+.big .t .n{font-size:17px}
+.big>p{margin:6px 0 0;font-size:14px;line-height:1.55}
+.ai{margin-top:auto;padding-top:10px}
+.ai div{border-top:1px solid var(--line);padding-top:8px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.ai b{display:block;color:var(--hot);font-size:13px;font-weight:700;margin-bottom:2px}
+.inf{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.zone{border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.zone.push{background:var(--app);border:1px solid var(--line)}
+.zone.after{background:var(--zone)}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch}
+.pair>i{align-self:center;font:600 20px/1 Outfit,sans-serif;color:var(--muted);font-style:normal}
+.loop{border:2px solid var(--hot);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}
+.loop b{color:var(--hot)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.steps span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:13px;white-space:nowrap}
+.steps em{font-style:normal;color:var(--hot)}
+.bed{margin-top:20px;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px;display:grid;grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr));gap:14px}
+.bed .code{color:var(--band)}
+.bed .tier.say{border-color:var(--band);color:var(--band)}
+.bed h3{margin:0;font-size:16px}
+.bed p{margin:4px 0 0;font-size:14px;line-height:1.55;color:color-mix(in srgb,var(--bg) 80%,transparent)}
+.bed .col{border-left:1px solid color-mix(in srgb,var(--bg) 25%,transparent);padding-left:14px}
+.learn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.learn div{border-left:4px solid var(--blue);padding:2px 0 2px 12px}
+.learn div:first-child{border-color:var(--hot)}
+.learn b{display:block;font-size:16px}
+.learn span{font-size:14px;color:var(--muted)}
+h2.sec{font-size:24px;margin:0 0 14px;letter-spacing:-.01em}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:24px}
+@media(max-width:1040px){
+.stations{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.big::after{display:none}
+.lower{grid-template-columns:minmax(0,1fr)}
+.bed{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.bed .col:nth-child(3){border-left:0;padding-left:0}
+.learn{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:640px){
+.hero .wrap{grid-template-columns:minmax(0,1fr)}
+.figs b{font-size:30px}
+.gates,.stations,.bed,.learn{grid-template-columns:minmax(0,1fr)}
+.stations{gap:28px}
+.big:not(:last-child)::after{display:block;content:"↓";right:auto;left:50%;top:auto;bottom:-25px}
+.pair{grid-template-columns:minmax(0,1fr)}
+.pair>i{transform:rotate(90deg);justify-self:center}
+.bed .col{border-left:0;padding-left:0;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);padding-top:10px}
+}
+</style>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<h1>产品方法知识地图</h1>
+<p style="font-size:14px;margin:8px 0 0"><a href="01_产品方法.md">→ 阅读本章正文</a>｜<a href="../README.md">返回总目录</a></p>
+<p class="lede">一个 AI 功能，从“有人想要”到“上线后看效果、扩规模”，产品经理每一步要做什么：证据进来，主线四站走完，推进落地，上线后盯效果、找增长，表达与协作贯穿全程。</p>
+</div>
+<div class="figs">
+<div><b>13</b><span>知识点</span></div>
+<div><b>4</b><span>站主线</span></div>
+<div><b>3</b><span>种证据</span></div>
+<div><b>1</b><span>条回流</span></div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="band">
+<div class="wrap">
+<div class="key"><span>要学到：</span><span class="tier do">能做</span><span>再加操作步骤和自己的作品</span><span class="tier say">能讲清</span><span>原理、取舍、例子、误区</span><span class="tier">了解</span><span>定义加一个例子</span><span><span class="inf">推断</span> 本库归纳，不是行业标准</span></div>
+
+<p class="lab">判断的输入<span>每一站的决定都要有证据</span></p>
+<div class="gates">
+<div class="gate"><div class="t"><span class="code">01.5</span><span class="n">竞品分析与行业研究</span><span class="tier say">能讲清</span></div><p>为<b>一个具体决定</b>做比较，不是列功能清单；先写“这份报告支持什么决定”</p></div>
+<div class="gate"><div class="t"><span class="code">01.6</span><span class="n">访谈、问卷与埋点</span><span class="tier say">能讲清</span></div><p>访谈问<b>为什么</b>，问卷问<b>多少人</b>，埋点看<b>做了什么</b>；AI 任务用任务编号串起多轮，记下模型和 Prompt 版本</p></div>
+<div class="gate"><div class="t"><span class="code">01.7</span><span class="n">策略产品入门</span><span class="tier">了解</span></div><p>设计“系统遇到什么情况选什么动作”：召回、排序、何时不推荐、何时转人工，再用指标和实验验证</p></div>
+</div>
+<div class="flow">↓ 证据喂给主线每一站</div>
+
+<div class="main">
+<p class="lab">主线<span>面试最常问，先吃透</span></p>
+<div class="stations">
+<div class="big"><div class="t"><span class="code">01.1</span><span class="n">需求与场景拆解</span><span class="tier say">能讲清</span></div>
+<p>写任务卡：谁、在什么情况下、遇到什么麻烦、现在怎么凑合 → 拆场景 → 判断哪一步值得用 AI</p>
+<div class="ai"><div><b>AI 多一步</b>先问真的需要 AI 吗：材料够不够、出错代价、频次收益、能否验证<span class="inf">推断</span>；形态从规则、工作流到 Agent，从最简单的开始</div></div></div>
+<div class="big"><div class="t"><span class="code">01.2</span><span class="n">优先级与取舍</span><span class="tier say">能讲清</span></div>
+<p>资源不够时看三件事：<b>收益、把握、成本</b>；RICE 只是给这三件事打分的一种写法</p>
+<div class="ai"><div><b>AI 多一步</b>投入难估，把握要靠原型和评测的数据，先小范围验证再排正式开发<span class="inf">推断</span></div></div></div>
+<div class="big"><div class="t"><span class="code">01.3</span><span class="n">PRD、原型、流程图、状态图</span><span class="tier do">能做</span></div>
+<p>把方案写成别人能照着做的规格，四种文档各管一件事</p>
+<div class="ai"><div><b>AI 多一步</b>PRD 加写评测标准、误报漏报取舍、兜底与转人工、模型与成本、安全边界；异步、会部分失败的任务画状态图<span class="inf">推断</span></div></div></div>
+<div class="big"><div class="t"><span class="code">01.4</span><span class="n">验收标准与异常分支</span><span class="tier do">能做</span></div>
+<p>开工前约定“怎样才算做完”：Given-When-Then 写标准，异常分支要覆盖</p>
+<div class="ai"><div><b>AI 多一步</b>用评测集、评分规则、通过门槛、一票否决项说话；改模型或 Prompt 要重跑回归<span class="inf">推断</span></div></div></div>
+</div>
+</div>
+
+<div class="lower">
+<div class="zone push">
+<p class="lab">推进落地<span>投 FDE、B 端方向加练</span></p>
+<div class="st"><div class="t"><span class="code">01.8</span><span class="n">排期、依赖与风险管理</span><span class="tier">了解</span></div><p>按<b>可检查的结果</b>排期，写清依赖、负责人和会影响承诺的变化；AI 项目每个阶段出口四选一：继续、缩范围、换方案、停止</p></div>
+<div class="st"><div class="t"><span class="code">01.9</span><span class="n">推广培训与组织采纳</span><span class="tier">了解</span></div><p>上线只是“能用”，采纳是“愿意持续用”；先找人为什么不用，再决定补培训、改产品还是调管理</p></div>
+<div class="st"><div class="t"><span class="code">01.10</span><span class="n">售前方案、PoC 与交付边界</span><span class="tier say">能讲清</span></div><p>PoC 只验最关键的假设，<b>通过≠能上生产</b>；调优样本和验收样本分开，省下生成时间≠省下完整工作时间</p></div>
+</div>
+<div class="zone after">
+<p class="lab">上线之后<span>看效果，再找增长</span></p>
+<div class="pair">
+<div class="st"><div class="t"><span class="code">01.12</span><span class="n">上线运营与效果追踪</span><span class="tier say">能讲清</span></div><p>持续回答：做得好不好、哪里不好、要不要退；灰度按版本分开看指标，出事先回滚再修复</p></div>
+<i>→</i>
+<div class="st"><div class="t"><span class="code">01.13</span><span class="n">增长基础</span><span class="tier">了解</span></div><p>拉新、激活、留存、转化，<b>先找最大的流失层</b>，不是五层都做；价值时刻是相关，不是因果</p></div>
+</div>
+<div class="loop"><b>↺ 坏例子回流到主线 01.4</b>：线上的失败，下一版的考题
+<div class="steps"><span>线上失败记录</span><em>→</em><span>必要时脱敏</span><em>→</em><span>写出期望行为</span><em>→</em><span>加进评测集</span><em>→</em><span>修复</span><em>→</em><span>先离线评测再上线</span></div></div>
+</div>
+</div>
+
+<div class="bed">
+<div><div class="t"><span class="code">01.11</span><span class="tier say">能讲清</span></div><h3>贯穿全程：结构化表达、协作与持续学习</h3><p>前面每一步，都靠把事讲清楚、把人对齐来推进</p></div>
+<div class="col"><h3>结构化表达</h3><p>结论先行，让对方快速看懂问题、证据、选择和要作的决定</p></div>
+<div class="col"><h3>协作</h3><p>DACI 分清谁推动、谁拍板，RACI 分清谁做事；决策记录写四样：定了什么、为什么、谁定、何时</p></div>
+<div class="col"><h3>持续学习</h3><p>读一手资料加验证；AI 场景先统一“准确率”按句算还是按整项任务算</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2 class="sec">怎么学</h2>
+<div class="learn">
+<div><b>先吃透 01.1～01.4</b><span>主线四站，面试最常问</span></div>
+<div><b>01.5～01.7</b><span>做判断的输入：比较、证据、策略</span></div>
+<div><b>01.8～01.10</b><span>偏 FDE、B 端方向时加练</span></div>
+<div><b>01.12～01.13</b><span>上线之后：效果追踪和增长</span></div>
+</div>
+<p class="foot">依据：<a href="01_产品方法.md">第 1 章正文《01 产品方法》</a> v1（2026-11-27），01.10～01.13 已按原文校正。“AI 多一步”取自各节讲 AI 特殊点的小节；标“推断”的是本库归纳，不是行业标准。</p>
+</div>
+</section>
+</main>
