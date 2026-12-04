@@ -1,0 +1,202 @@
+<title>数据知识地图</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference map for one reader preparing for AI PM interviews (chapter 02 data)
+   IDEA a pipeline: one decision goes in at the top, the number passes four rings left to right, two rails run under it
+   PICTURE start gate on top, four zones (define, fetch, read, causality), the 02.0 overview as the track bed, then the denominator and check rails, then one question walked through all rings
+   COLOUR white ground, ink #0f2a27, teal #3dbf9f band and zone tint, red-orange #e0532a denominator rail, deep teal-blue #1d6f8a check rail; night #0a1c1a
+   TYPE Outfit for numbers and codes + Noto Sans SC for Chinese text
+   LAYOUT laptop: band with title left and figures right, map in four columns, rails beneath; phone: everything stacks, arrows turn downward */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1c1a);--ink:light-dark(#0f2a27,#e2f3ef);--muted:light-dark(#4a605c,#9cb9b2);
+--band:light-dark(#3dbf9f,#0e3b33);--bandink:light-dark(#062820,#e6f7f2);
+--zone:light-dark(#e8f7f2,#0f2a26);--card:light-dark(#ffffff,#0c2420);
+--line:light-dark(#c4e6dc,#21463f);--gate:light-dark(#f5f9f8,#11262a);
+--den:light-dark(#e0532a,#ff8a5c);--chk:light-dark(#1d6f8a,#5fc2dd);--code:light-dark(#137560,#6fd6bb)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.num,.code{font-family:Outfit,"Noto Sans SC",sans-serif}
+.hero{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+.lede{font-size:17px;margin:0;max-width:36em}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.figs div{border-top:2px solid currentColor;padding-top:8px}
+.figs b{display:block;font:600 clamp(30px,3.6vw,44px)/1 Outfit,sans-serif}
+.figs span{font-size:14px}
+.key{font-size:14px;color:var(--muted);margin:0 0 16px}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:36px;row-gap:14px}
+.gate{grid-column:1/-1;background:var(--gate);border:1px dashed var(--muted);border-radius:12px;padding:12px 14px}
+.gate h3{margin:0;font-size:16px}
+.gate p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.zone{position:relative;background:var(--zone);border-radius:14px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.zone:not(:last-of-type)::after{content:"→";position:absolute;right:-29px;top:14px;font:600 22px/1 Outfit,sans-serif;color:var(--muted)}
+.zh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px;margin-bottom:2px}
+.zh h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.ask{font-size:14px;margin:0;font-weight:500}
+.out{font-size:13px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin-top:auto}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.st .t{display:flex;align-items:baseline;gap:7px}
+.st .code{font-size:13px;font-weight:600;color:var(--code);white-space:nowrap}
+.st .n{font-size:15px;font-weight:700;flex:1}
+.st p{margin:3px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.bed{grid-column:1/-1;display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:12px;align-items:stretch;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px}
+.bed>b{align-self:center;font-size:16px;padding:0 6px;line-height:1.35}
+.bed>b small{display:block;font-size:13px;font-weight:500;opacity:.8}
+.bed .st{background:transparent;border-color:color-mix(in srgb,var(--bg) 30%,transparent)}
+.bed .st .n{color:var(--bg)}
+.bed .st p{color:color-mix(in srgb,var(--bg) 78%,transparent)}
+.lines{display:grid;gap:clamp(24px,3vw,40px)}
+.lh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;margin-bottom:14px}
+.lh h2{margin:0;font-size:24px;letter-spacing:-.01em}
+.lh h2 i{display:inline-block;width:28px;height:6px;border-radius:3px;margin-right:10px;vertical-align:middle}
+.ex{font-size:14px;color:var(--muted);margin:0;max-width:46em}
+.ex b{color:var(--ink);font-weight:500}
+.rail{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.rail li{position:relative;padding:22px 8px 0 0}
+.rail li::before{content:"";position:absolute;top:6px;left:0;right:0;height:4px;background:var(--lc)}
+.rail li:first-child::before{left:6px}
+.rail li:last-child::before{right:auto;width:8px}
+.rail li::after{content:"";position:absolute;top:1px;left:0;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--lc)}
+.rail .code{display:block;font-size:14px;font-weight:600;color:var(--lc)}
+.rail span{display:block;font-size:14px;line-height:1.45}
+.d-line{--lc:var(--den)}.k-line{--lc:var(--chk)}
+h2.sec{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+.secp{font-size:14px;color:var(--muted);margin:0 0 14px;max-width:46em}
+.walk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.walk li{border-left:4px solid var(--band);padding:4px 0 4px 12px}
+.walk li.end{border-left-color:var(--ink)}
+.walk .code{font-size:13px;font-weight:600;color:var(--code)}
+.walk b{display:block;font-size:16px}
+.walk span{font-size:14px;color:var(--muted)}
+.top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.top3 div{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.top3 b{display:block;font-size:17px;margin-bottom:4px}
+.top3 .code{font-size:13px;font-weight:600;color:var(--code)}
+.top3 span{display:block;font-size:14px;color:var(--muted);margin-top:4px}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.foot a{color:var(--code)}
+@media(max-width:1040px){
+.map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;row-gap:16px}
+.zone:not(:last-of-type)::after{display:none}
+.bed{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.bed>b{grid-column:1/-1}
+.rail{grid-auto-flow:row;grid-auto-columns:auto}
+.rail li{padding:0 0 14px 30px}
+.rail li::before{top:0;bottom:0;left:5px;right:auto;width:4px;height:auto}
+.rail li:first-child::before{top:8px;left:5px}
+.rail li:last-child::before{height:8px;width:4px;bottom:auto}
+.rail .code{display:inline;margin-right:8px}
+.rail span{display:inline}
+.walk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.top3{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+.hero .wrap{grid-template-columns:minmax(0,1fr)}
+.map{grid-template-columns:minmax(0,1fr);row-gap:30px}
+.zone:not(:last-of-type)::after{display:block;content:"↓";right:auto;left:50%;top:auto;bottom:-25px}
+.gate{margin-bottom:-14px}
+.bed{grid-template-columns:minmax(0,1fr);margin-top:-8px}
+.walk{grid-template-columns:minmax(0,1fr)}
+.figs b{font-size:30px}
+}
+</style>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<h1>数据知识地图</h1>
+<p style="font-size:14px;margin:8px 0 0"><a href="02_数据.md">→ 阅读本章正文</a>｜<a href="../README.md">返回总目录</a></p>
+<p class="lede">一个数要过四环：先定义清楚、再取到手核对、再读懂它在说什么、最后判断是不是改动造成的。全章 11 个知识点，坑多半出在分母上。</p>
+</div>
+<div class="figs">
+<div><b>11</b><span>知识点</span></div>
+<div><b>4</b><span>环</span></div>
+<div><b>4</b><span>个贯穿动作</span></div>
+<div><b>8</b><span>站走完全章</span></div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="band">
+<div class="wrap">
+<p class="key">从左往右是干活顺序（Python 属于取数，对话日志属于用数）；正文一页纸那张图是学习顺序，02.10、02.5 放最后。</p>
+<div class="map">
+
+<div class="gate"><h3>起点：这个数要帮谁做什么决定</h3><p>口径从决定倒推。老板问“加不加人”，就不能报“累计生成 50 万次”，要看用户有没有真得到价值</p></div>
+
+<section class="zone">
+<div class="zh"><h2>定义数</h2></div>
+<p class="ask">这个数到底是什么，该看哪些数</p>
+<div class="st"><div class="t"><span class="code">02.1</span><span class="n">指标口径与数据解释</span></div><p>指标是一条计算规则，不是一个名字；口径要写清七项，百分点和百分比别混</p></div>
+<div class="st"><div class="t"><span class="code">02.7</span><span class="n">AI 产品指标体系</span></div><p>一个北极星、能动的杠杆、防作弊的护栏；出了问题按模型→体验→业务三层找断点</p></div>
+<div class="out">手里有：口径卡、指标树</div>
+</section>
+
+<section class="zone">
+<div class="zh"><h2>取数</h2></div>
+<p class="ask">数从哪来，拿到的对不对</p>
+<div class="st"><div class="t"><span class="code">02.4</span><span class="n">数据链路、看板与 Excel 透视</span></div><p>从埋点到看板每站都会漏、重、晚、错；先问在哪层算的、更新到哪天、一行代表什么</p></div>
+<div class="st"><div class="t"><span class="code">02.2</span><span class="n">SQL：取数、关联与聚合</span></div><p>先问一行代表什么再写；数的是行还是人；挑 3 个人手算核对</p></div>
+<div class="st"><div class="t"><span class="code">02.5</span><span class="n">Python 数据处理</span></div><p>pandas 和 SQL 一句对一句，差别在空值；AI 写的脚本按六条复核</p></div>
+<div class="out">手里有：一张核对过的结果表</div>
+</section>
+
+<section class="zone">
+<div class="zh"><h2>用数</h2></div>
+<p class="ask">数在说什么</p>
+<div class="st"><div class="t"><span class="code">02.6</span><span class="n">漏斗、留存与转化</span></div><p>都是“一群人随时间往下走”；先定起点、步骤、时间窗、按人还是按次</p></div>
+<div class="st"><div class="t"><span class="code">02.8</span><span class="n">指标异动归因</span></div><p>验真假 → 看形状 → 拆维度算贡献 → 对事件，不先猜原因</p></div>
+<div class="st"><div class="t"><span class="code">02.10</span><span class="n">AI 对话日志分析</span></div><p>想清楚要回答什么再抽样；标签从对话里读出来；大模型打标前先校准；按频次×损失排序</p></div>
+<div class="out">手里有：流失在哪、变化从哪来、问题排第几</div>
+</section>
+
+<section class="zone">
+<div class="zh"><h2>判因果</h2></div>
+<p class="ask">是不是改动造成的，值不值得上线</p>
+<div class="st"><div class="t"><span class="code">02.3</span><span class="n">A/B 实验设计</span></div><p>随机分组才能谈因果；主指标、护栏、样本量、时长开跑前定好</p></div>
+<div class="st"><div class="t"><span class="code">02.9</span><span class="n">读懂实验结果，及做不了 A/B 时</span></div><p>先查结果可不可信，再拿区间和业务门槛比；显著不等于值得上线。B 端做不了 A/B，用前后对比、灰度对照、双重差分并写清局限</p></div>
+<div class="out">手里有：上线或不上线的决定和理由</div>
+</section>
+
+<div class="bed">
+<b>02.0 本章总览<small>贯穿四环的四个动作</small></b>
+<div class="st"><div class="t"><span class="n">盯分母</span></div><p>比例一变，先看分母的规模、构成和分子的绝对数</p></div>
+<div class="st"><div class="t"><span class="n">先问“一行代表什么”</span></div><p>02.4 粒度 → 02.2 写 SQL 前 → 02.5 多对多合并 → 02.10 一行是一次对话还是一个人</p></div>
+<div class="st"><div class="t"><span class="n">小样本手算核对</span></div><p>02.2 挑 3 个人手算；02.5 复核六条；02.10 人工标 100 条算 kappa</p></div>
+<div class="st"><div class="t"><span class="n">先验真假，再下结论</span></div><p>数据好得反常先查；异动第一步验真假；实验先查 SRM 和 A/A</p></div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap lines">
+
+<div>
+<h2 class="sec">一个问题走完全章</h2>
+<p class="secp">老板说：“写作助手上线一个月了，做得怎么样？下季度还要不要加人？”</p>
+<ol class="walk">
+<li><span class="code">02.1</span><b>定义</b><span>成功＝生成内容被采纳；写口径卡</span></li>
+<li><span class="code">02.7</span><b>搭树</b><span>北极星＝每周有效采纳用户数；杠杆触达→尝试→采纳；护栏删除率、成本、延迟</span></li>
+<li><span class="code">02.4 → 02.2 → 02.5</span><b>取数</b><span>弄清看板在哪层算；SQL 自己取一遍、手算 3 人；要重跑的写成脚本</span></li>
+<li><span class="code">02.6</span><b>留得住吗</b><span>起点“首次生成”，按周看同期群，尝鲜和真留下分开</span></li>
+<li><span class="code">02.8</span><b>最近出事没</b><span>采纳率 38%→33%，按四步查，结论按把握分级写</span></li>
+<li><span class="code">02.10</span><b>问题在哪</b><span>抽 400 条打失败类型，按频次×损失排，落到能改的层</span></li>
+<li><span class="code">02.3 → 02.9</span><b>改了有用吗</b><span>按人随机测“回答变短”；先查 SRM，再拿区间比业务门槛</span></li>
+<li class="end"><b>交出一页月度判断</b><span>一句话结论（加不加人、为什么）→ 口径卡 → 指标树 → 留存 → 异动 → 问题前三 → 实验结论 → 建议</span></li>
+</ol>
+</div>
+
+<p class="foot">依据：<a href="02_数据.md">第 2 章正文《02 数据》</a> v1.1（2026-12-03）及其中的本章一页纸、02.0 总览；练习在各节末尾。例中数字为虚构，用来说明机制。</p>
+</div>
+</section>
+</main>
