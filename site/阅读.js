@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const e = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const key = "ai-product-knowledge.digested.v1";
 let done = new Set(), active = "", term = "", state = "", checked = "", limit = 50, openCh = "", spy = null;
-let messageTimer, columns = 0;
+let messageTimer, firstAtlas = true;
 
 /* 阅读顺序：按每章正文里出现的先后排，章与章首尾相接 */
 const position = (c,p) => Number(String(c.body.anchors[p.id]).slice(1));
@@ -44,9 +44,6 @@ const nextUp = list => list.find(p => !done.has(p.id));
 function box(p, text="已消化") {
   return '<label class="check"><input type="checkbox" data-point="'+e(p.id)+'" aria-label="'+e(p.id+" "+p.name+" 已消化")+'" '+(done.has(p.id)?"checked":"")+'>'+e(text)+'</label>';
 }
-function options(items, value) {
-  return items.map(([v,t]) => '<option value="'+e(v)+'" '+(v===value?"selected":"")+'>'+e(t)+'</option>').join("");
-}
 function fits(id) {
   return (!state || byId.get(id)?.status === state) && (!checked || (byId.has(id) && done.has(id) === (checked === "yes")));
 }
@@ -54,25 +51,35 @@ function fits(id) {
 /* ---------- 首页：七章总图 ---------- */
 function home() {
   const quizzes = all.reduce((n,c) => n+c.quizCount, 0);
-  $("main").innerHTML = '<section class="hero"><div><h1>AI 产品知识库</h1><p class="sub">'+all.length+' 章 · '+byId.size+' 个知识点 · '+quizzes+' 道面试题</p></div><div class="overall" id="overall"></div></section>'+
-    '<div class="filters" role="search"><input id="query" type="search" aria-label="全库搜索" placeholder="搜索知识点、正文和面试题" value="'+e(term)+'">'+
-    '<label>进度<select id="progress">'+options([["","全部进度"],["yes","已消化"],["no","未消化"]],checked)+'</select></label></div><div id="results"></div>';
+  const stat = (n,t) => '<div class="stat"><b>'+n+'</b><span>'+t+'</span></div>';
+  $("main").innerHTML = '<section class="hero"><div class="hero-text"><h1>AI 产品知识库</h1><div class="stats">'+stat(all.length,"章")+stat(byId.size,"知识点")+stat(quizzes,"面试题")+'</div></div><div class="overall" id="overall"></div></section>'+
+    '<div class="filters" role="search"><input id="query" type="search" aria-label="全库搜索" placeholder="搜索知识点、正文和面试题" value="'+e(term)+'"><div class="chipbar" id="chipbar"></div></div><div id="results"></div>';
   $("query").addEventListener("input", event => { term = event.target.value; limit = 50; results(); });
-  for (const id of ["progress"]) $(id).onchange = () => {
-    checked = $("progress").value; limit = 50; results();
-  };
+  $("chipbar").addEventListener("click", ev => {
+    const b = ev.target.closest(".chip");
+    if (!b) return;
+    checked = b.dataset.v;
+    limit = 50; results();
+  });
+  firstAtlas = true;
   results();
+}
+/* 筛选：阅读进度做成可点的标签，数字随勾选实时变 */
+function chips() {
+  const ids = [...byId.keys()], n = ids.filter(x => done.has(x)).length;
+  const chip = (f, v, t, k, cur) => '<button type="button" class="chip" data-f="'+f+'" data-v="'+v+'" aria-pressed="'+(cur===v)+'">'+t+(k==null?"":'<small>'+k+'</small>')+'</button>';
+  $("chipbar").innerHTML = '<div class="chips" role="group" aria-label="按进度筛选"><span class="chips-label">进度</span>'+chip("progress","","全部",null,checked)+chip("progress","yes","已消化",n,checked)+chip("progress","no","未消化",ids.length-n,checked)+'</div>';
 }
 function overall() {
   const n = [...byId.keys()].filter(x => done.has(x)).length, next = nextUp(reading);
-  $("overall").innerHTML = '<div class="overall-num"><b>'+n+'</b> / '+byId.size+' 已消化</div><progress max="'+byId.size+'" value="'+n+'"></progress>'+
-    (next ? '<a class="continue" href="'+pointHref(next)+'">接着读 <span class="num">'+e(next.id)+'</span> '+e(next.name)+' ›</a>' : '<span class="continue">全部已消化</span>');
+  $("overall").innerHTML = '<div class="overall-num"><span>学习进度</span><span><b>'+n+'</b> / '+byId.size+'</span></div><progress max="'+byId.size+'" value="'+n+'"></progress>'+
+    (next ? '<a class="continue" href="'+pointHref(next)+'"><small>接着读</small><span><span class="num">'+e(next.id)+'</span> '+e(next.name)+'</span><i aria-hidden="true">→</i></a>' : '<span class="continue">全部已消化</span>');
 }
 function chapterCard(c) {
   const about = c.about || "包括 "+c.order.slice(0,3).map(p=>p.name).join("、")+" 等";
   const open = openCh === c.id, d = digested(c);
   return '<article class="ch-card'+(open?" open":"")+(d===c.points.length?" finished":"")+'">'+
-    '<button class="ch-open" type="button" data-ch="'+c.id+'" aria-expanded="'+open+'" aria-controls="panel">'+
+    '<button class="ch-open" type="button" data-ch="'+c.id+'" aria-haspopup="dialog" title="查看本章全部知识点">'+
       '<span class="ch-top"><span class="ch-no">'+c.id+'</span><span class="ch-name">'+e(c.name)+'</span><span class="chev" aria-hidden="true"></span></span>'+
       aboutHtml(about)+
       '<span class="facts">'+c.points.length+' 个知识点</span>'+
@@ -96,25 +103,47 @@ function pointRow(p) {
   return '<li class="point'+(done.has(p.id)?" is-done":"")+'"><span class="num">'+e(p.id)+'</span><div class="description"><a href="'+pointHref(p)+'">'+e(p.name)+'</a>'+
     (p.brief?'<p>'+e(p.brief)+'</p>':'')+'</div>'+box(p)+'</li>';
 }
-function panel(c) {
-  const next = nextUp(c.order);
-  return '<section class="panel" id="panel" aria-label="'+e(c.id+" "+c.name+" 知识点")+'"><header class="panel-head"><h2><span class="num">'+c.id+'</span> '+e(c.name)+'<small>按正文顺序 · '+c.points.length+' 个知识点</small></h2>'+
-    (next?'<a class="continue" href="'+pointHref(next)+'">接着读 '+e(next.id)+' ›</a>':'<span class="continue">本章已全部消化</span>')+
-    '<button class="panel-close" type="button" data-ch="'+c.id+'">收起</button></header><ol class="plist">'+c.order.map(pointRow).join("")+'</ol></section>';
+/* 章节知识点：从右侧滑出的面板，不挤动页面；右上角关闭、点面板外、按 Esc 都能收回 */
+function drawerHtml(c) {
+  const next = nextUp(c.order), d = digested(c);
+  const def = (c.about || "").split(/\n/)[0];
+  return '<div class="drawer-inner"><header class="drawer-head">'+
+    '<div class="drawer-top"><span class="ch-no">'+c.id+'</span><h2 id="drawer-title">'+e(c.name)+'</h2><button class="drawer-close" type="button" autofocus title="关闭（Esc）">关闭<span aria-hidden="true">✕</span></button></div>'+
+    (def?'<p class="drawer-def">'+e(def)+'</p>':'')+
+    '<div class="drawer-prog"><progress max="'+c.points.length+'" value="'+d+'"></progress><span>'+count(c)+'</span></div>'+
+    '<div class="drawer-actions">'+(next?'<a class="act primary" href="'+pointHref(next)+'">接着读 '+e(next.id)+' →</a>':'<span class="act done">本章已全部消化</span>')+
+      '<a class="act" href="#'+c.id+'/body">读正文</a><a class="act" href="#'+c.id+'/quiz">面试题 '+c.quizCount+'</a><a class="act" href="#'+c.id+'/map">知识地图</a></div>'+
+    '</header><p class="drawer-sub">按正文顺序 · '+c.points.length+' 个知识点</p><ol class="plist">'+c.order.map(pointRow).join("")+'</ol></div>';
 }
-function gridColumns() {
-  const grid = $("grid");
-  return grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length : 0;
+function openDrawer(c) {
+  const d = $("drawer");
+  const keep = d.open ? d.querySelector(".drawer-inner")?.scrollTop : 0;
+  d.innerHTML = drawerHtml(c);
+  if (!d.open) { d.classList.remove("closing"); d.showModal(); }
+  else d.querySelector(".drawer-inner").scrollTop = keep;
 }
+function closeDrawer(instant) {
+  const d = $("drawer");
+  if (!d.open || d.classList.contains("closing")) return;
+  if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) { d.close(); return; }
+  d.classList.add("closing");
+  setTimeout(() => { d.close(); d.classList.remove("closing"); }, 200);
+}
+$("drawer").addEventListener("cancel", ev => { ev.preventDefault(); closeDrawer(); });
+$("drawer").addEventListener("click", ev => {
+  if (ev.target === $("drawer") || ev.target.closest(".drawer-close")) closeDrawer();
+});
+$("drawer").addEventListener("close", () => {
+  if (!location.hash.startsWith("#home/")) return;
+  const id = openCh;
+  history.replaceState(null, "", "#home");
+  openCh = "";
+  document.querySelectorAll(".ch-card.open").forEach(x => x.classList.remove("open"));
+  document.querySelector('.ch-open[data-ch="'+id+'"]')?.focus({preventScroll:true});
+});
 function atlas() {
-  $("results").innerHTML = '<div class="grid" id="grid">'+all.map(chapterCard).join("")+'</div>';
-  columns = gridColumns();
-  const i = all.findIndex(c => c.id === openCh);
-  if (i < 0) return;
-  const cards = $("grid").children, at = Math.min(all.length, Math.ceil((i+1)/columns)*columns);
-  const html = panel(all[i]);
-  if (at < cards.length) cards[at].insertAdjacentHTML("beforebegin", html);
-  else $("grid").insertAdjacentHTML("beforeend", html);
+  $("results").innerHTML = '<div class="grid'+(firstAtlas?" intro":"")+'" id="grid">'+all.map(chapterCard).join("")+'</div>';
+  firstAtlas = false;
 }
 function shelf(c, points) {
   return '<section class="panel shelf"><header class="panel-head"><h2><a href="#'+c.id+'/body"><span class="num">'+c.id+'</span> '+e(c.name)+'</a><small>符合 '+points.length+' 个</small></h2></header><ol class="plist">'+points.map(pointRow).join("")+'</ol></section>';
@@ -126,13 +155,14 @@ function snippet(value, i, length) {
 function results() {
   if (!$("results")) return;
   overall();
+  chips();
   const needle = term.trim().toLowerCase();
   if (!needle && !state && !checked) { atlas(); return; }
   if (!needle) {
     const groups = all.map(c => [c, c.order.filter(p => fits(p.id))]).filter(x => x[1].length);
     const n = groups.reduce((s,x) => s+x[1].length, 0);
     $("results").innerHTML = '<p class="result-note" role="status">'+(n?'筛出 '+n+' 个知识点':'没有符合筛选条件的知识点。')+'<button type="button" id="reset">清除筛选，回到总图</button></p>'+groups.map(([c,ps]) => shelf(c,ps)).join("");
-    $("reset").onclick = () => { checked = ""; $("progress").value = ""; results(); };
+    $("reset").onclick = () => { checked = ""; results(); };
     return;
   }
   let total = 0;
@@ -274,6 +304,11 @@ function setTocOpen(open) {
   $("toc")?.classList.toggle("open", open);
   $("toc-toggle")?.setAttribute("aria-expanded", open);
 }
+/* 窄屏目录是浮层：点目录以外的地方、按 Esc 都会收起 */
+document.addEventListener("click", ev => {
+  if ($("toc")?.classList.contains("open") && !ev.target.closest("#toc-toggle, #toc-nav")) setTocOpen(false);
+});
+addEventListener("keydown", ev => { if (ev.key === "Escape") setTocOpen(false); });
 function updateProgress() {
   const bar = $("read-bar");
   if (bar) {
@@ -304,7 +339,6 @@ function updateSpy() {
 let spyFrame = 0;
 addEventListener("scroll", () => { if (!spyFrame) spyFrame = requestAnimationFrame(() => { spyFrame = 0; updateSpy(); }); }, {passive:true});
 addEventListener("resize", () => {
-  if (active === "home" && $("grid") && gridColumns() !== columns) results();
   setHeadHeight();
   if (spy) { spy.current = null; updateSpy(); }
 });
@@ -337,6 +371,8 @@ $("zoom").addEventListener("click", ev => { if (ev.target === $("zoom")) $("zoom
 /* ---------- 路由 ---------- */
 function route() {
   if ($("zoom").open) $("zoom").close();
+  if ($("drawer").open && !location.hash.startsWith("#home/")) closeDrawer(true);
+  setTocOpen(false);
   const [part="home",tab="",anchor=""] = location.hash.slice(1).split("/");
   if (part==="main") { $("main").focus(); return; }
   if (part==="source") {
@@ -354,14 +390,7 @@ function route() {
     active = "home"; spy = null; document.title = "AI 产品知识库";
     document.documentElement.style.setProperty("--head-h", "0px");
     if (!wasHome) { home(); window.scrollTo(0,0); } else results();
-    if (openCh) {
-      const card = document.querySelector('.ch-open[data-ch="'+openCh+'"]');
-      if (wasHome) {
-        card?.focus({preventScroll:true});
-        const top = $("panel")?.getBoundingClientRect().top;
-        if (top > innerHeight - 160) window.scrollBy({top: top - innerHeight*0.45, behavior:"smooth"});
-      } else card?.scrollIntoView({block:"center"});
-    }
+    if (openCh) openDrawer(chapters[openCh]); else closeDrawer();
     return;
   }
   const next = c.id+"/"+view;
@@ -379,26 +408,24 @@ function route() {
   if (spy) { spy.current = null; updateSpy(); }
 }
 $("main").addEventListener("click", ev => {
-  const opener = ev.target.closest(".ch-open, .panel-close");
-  if (opener) {
-    const id = opener.dataset.ch;
-    location.hash = openCh === id ? "#home" : "#home/"+id;
-    return;
-  }
+  const opener = ev.target.closest(".ch-open");
+  if (opener) { location.hash = "#home/"+opener.dataset.ch; return; }
   const zoom = ev.target.closest(".zoom-btn");
   if (zoom) openZoom(zoom);
   const qa = ev.target.closest("[data-qa]");
   if (qa) document.querySelectorAll("#doc details.qa").forEach(d => d.open = qa.dataset.qa === "open");
 });
-$("main").addEventListener("change", event => {
-  const id = event.target.dataset.point;
+document.addEventListener("change", event => {
+  const id = event.target.dataset?.point;
   if (!byId.has(id)) return;
   if (event.target.checked) done.add(id); else done.delete(id);
   save();
   document.querySelectorAll('input[data-point="'+id+'"]').forEach(x => x.checked = event.target.checked);
   if (active==="home") {
     results();
-    document.querySelector('input[data-point="'+id+'"]')?.focus({preventScroll:true});
+    const inDrawer = $("drawer").open;
+    if (inDrawer && openCh) openDrawer(chapters[openCh]);
+    (inDrawer ? $("drawer") : document).querySelector('input[data-point="'+id+'"]')?.focus({preventScroll:true});
   } else {
     if ($("chapter-count")) $("chapter-count").textContent = count(chapters[active.split("/")[0]]);
     document.querySelectorAll('#toc-nav a[data-point="'+id+'"]').forEach(x => x.toggleAttribute("data-done", done.has(id)));
