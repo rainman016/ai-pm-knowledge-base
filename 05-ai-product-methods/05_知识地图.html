@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 产品方法知识地图</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference map for one reader preparing for AI PM interviews
+   IDEA a production line: an AI feature passes seven stations, each hands a document to the next; sections are the stations' tools
+   PICTURE seven stations snaking across two rows of four (left→right, then right→left), the chapter overview closing the loop; below, one customer-service feature walked through every station
+   COLOUR white ground, ink #0f2a22, jade #3dbf8f band and zone tint, deep green for depth tags; night #0a1a15
+   TYPE Outfit for numbers and codes + Noto Sans SC for Chinese text
+   LAYOUT laptop: four columns, second row runs right to left; tablet: two columns in reading order; phone: one, arrows turn downward */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1a15);--ink:light-dark(#0f2a22,#e2f3ec);--muted:light-dark(#4a6258,#9fbcb0);
+--band:light-dark(#3dbf8f,#114634);--bandink:light-dark(#06231a,#e6f7f0);
+--zone:light-dark(#e8f7f0,#10281f);--app:light-dark(#f1f2f5,#151f1c);--card:light-dark(#ffffff,#0d2019);
+--line:light-dark(#c4e6d7,#24493b);
+--deep:light-dark(#11795a,#5fd3a6);--code:light-dark(#11795a,#7fdcb6)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--code)}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+.num,.code{font-family:Outfit,"Noto Sans SC",sans-serif}
+.hero{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+.lede{font-size:17px;margin:0;max-width:38em}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.figs div{border-top:2px solid currentColor;padding-top:8px}
+.figs b{display:block;font:600 clamp(30px,3.6vw,44px)/1 Outfit,sans-serif}
+.figs span{font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--muted);margin-bottom:16px;align-items:center}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:40px;row-gap:40px}
+.zone{position:relative;background:var(--zone);border-radius:14px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:8px;align-content:start}
+.zone.app{background:var(--app);border:1px solid var(--line)}
+.zone .step{font:600 13px/1 Outfit,sans-serif;color:var(--deep);letter-spacing:.04em}
+/* laptop: row 1 left→right, row 2 right→left */
+.z1{grid-column:1;grid-row:1}.z2{grid-column:2;grid-row:1}.z3{grid-column:3;grid-row:1}.z4{grid-column:4;grid-row:1}
+.z5{grid-column:4;grid-row:2}.z6{grid-column:3;grid-row:2}.z7{grid-column:2;grid-row:2}.z8{grid-column:1;grid-row:2}
+.zone.r::after{content:"→";position:absolute;right:-32px;top:14px;font:600 22px/1 Outfit,sans-serif;color:var(--muted)}
+.zone.l::after{content:"←";position:absolute;left:-32px;top:14px;font:600 22px/1 Outfit,sans-serif;color:var(--muted)}
+.zone.d::after{content:"↓";position:absolute;left:50%;bottom:-32px;font:600 22px/1 Outfit,sans-serif;color:var(--muted)}
+.zh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px;margin-bottom:2px}
+.zh h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.out{font-size:13px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1px 10px}
+.sub{font-size:13px;color:var(--muted);margin:0;font-weight:500}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.st .t{display:flex;align-items:baseline;gap:7px}
+.st .code{font-size:13px;font-weight:600;color:var(--code);white-space:nowrap}
+.st .n{font-size:15px;font-weight:700;flex:1}
+.lv{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;white-space:nowrap;color:var(--muted)}
+.lv.deep{background:var(--deep);border-color:var(--deep);color:var(--bg);font-weight:500}
+.lv.clear{border-color:var(--deep);color:var(--deep)}
+.st p{margin:3px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.st p.rel{font-size:12px;border-top:1px dashed var(--line);margin-top:5px;padding-top:4px}
+.lines{display:grid;gap:clamp(24px,3vw,40px)}
+h2.sec{font-size:24px;margin:0 0 14px;letter-spacing:-.01em}
+.secp{font-size:14px;color:var(--muted);margin:0 0 14px}
+.walk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.walk li{border-left:4px solid var(--band);padding:4px 0 4px 12px}
+.walk li.end{border-left-color:var(--ink)}
+.walk .code{display:block;font-size:13px;font-weight:600;color:var(--code)}
+.walk b{display:block;font-size:16px}
+.walk span{font-size:14px;color:var(--muted)}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+@media(max-width:1180px){
+.map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;row-gap:24px}
+.z1,.z2,.z3,.z4,.z5,.z6,.z7,.z8{grid-column:auto;grid-row:auto}
+.zone.r::after,.zone.l::after,.zone.d::after{display:none}
+.walk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:640px){
+.hero .wrap{grid-template-columns:minmax(0,1fr)}
+.map{grid-template-columns:minmax(0,1fr);row-gap:36px}
+.zone.r::after,.zone.l::after,.zone.d::after{display:block;content:"↓";left:50%;right:auto;top:auto;bottom:-30px}
+.walk{grid-template-columns:minmax(0,1fr)}
+.figs b{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<h1>AI 产品方法知识地图</h1>
+<p style="font-size:14px;margin:8px 0 0"><a href="05_AI产品方法.md">→ 阅读本章正文</a>｜<a href="../README.md">返回总目录</a></p>
+<p class="lede">一个 AI 功能从立项到复盘要过七道工序：定标准、测得出、看效果、定分工、放上线、守安全、算账落地。每道工序交出一份文件，下一道拿它当输入。全章 18 个知识点都挂在这七道工序上。</p>
+</div>
+<div class="figs">
+<div><b>18</b><span>知识点</span></div>
+<div><b>7</b><span>道工序</span></div>
+<div><b>1</b><span>个贯穿例子</span></div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="band">
+<div class="wrap">
+<div class="key"><span>每个区块右上角是这道工序交出的文件；每张卡最后一行是前后衔接；宽屏时第二行从右往左走，灰底的“总览”把七道串起来。</span></div>
+<div class="map">
+
+<div class="zone z1 r">
+<span class="step">工序 1</span>
+<div class="zh"><h2>定标准</h2><span class="out">交：失败分类表、评测集、规则卡、验收口径</span></div>
+<p class="sub">什么叫好</p>
+<div class="st"><div class="t"><span class="code">05.1</span><span class="n">评测体系</span></div><p>先逐条读真实输出、找出失败类型，再定评什么；评测集按常见、边界、高代价三层配；模型、提示词、知识库等六个零件分别记版本，一次只动一个</p><p class="rel">接 01.4、03.18、04.18 → 05.19、05.11</p></div>
+<div class="st"><div class="t"><span class="code">05.19</span><span class="n">判定规则与验收口径</span></div><p>把“好”写成两个陌生人拿着都判得一样的规则卡；门槛、一票否决、抽检比例在看结果前写进 PRD；标准变了记版本、重判旧版本</p><p class="rel">接 05.1 失败分类 → 05.4、05.2、05.11</p></div>
+</div>
+
+<div class="zone z2 r">
+<span class="step">工序 2</span>
+<div class="zh"><h2>测得出</h2><span class="out">交：指标卡、评委验收卡、归因卡</span></div>
+<p class="sub">怎么判、判得准吗、错了改哪</p>
+<div class="st"><div class="t"><span class="code">05.4</span><span class="n">分类指标</span></div><p>混淆矩阵四格手算准确、精确、召回；正例少时准确率会骗人；阈值按“漏放贵还是误拦贵”定；比两个模型，先定工作点再比召回</p><p class="rel">接 02.1、05.1 → 05.2、05.7、05.14</p></div>
+<div class="st"><div class="t"><span class="code">05.2</span><span class="n">人工、规则与模型评审</span></div><p>能机械查的交规则，主观项交模型评委，人负责校准评委；评委上岗先验 TPR、TNR，再把它测出的通过率修正成真实值</p><p class="rel">接 05.19、05.4 → 05.3、05.11</p></div>
+<div class="st"><div class="t"><span class="code">05.3</span><span class="n">Badcase 归因与回归</span></div><p>先复现，再按理解→知识→检索→生成→工具→交互逐层排除；修完跑三批回归防“修一个坏一个”，坏例子补进评测集</p><p class="rel">接 05.2、04.16、04.23 → 05.11</p></div>
+</div>
+
+<div class="zone z3 r">
+<span class="step">工序 3</span>
+<div class="zh"><h2>看效果</h2><span class="out">交：建议类、任务类指标卡</span></div>
+<p class="sub">用户用了吗、办成了吗</p>
+<div class="st"><div class="t"><span class="code">05.5</span><span class="n">采纳率与人工修改率</span></div><p>“给建议”类产品的一对指标；分子分母、去重、观察窗口先写死；采纳会被默认选中抬高，修改率低也可能是盲信或不用</p><p class="rel">接 02.1、02.7 → 05.7、05.15</p></div>
+<div class="st"><div class="t"><span class="code">05.7</span><span class="n">任务完成率与接管率</span></div><p>“替人办事”类的一对指标；完成按用户目标判，不按接口返回；接管拆成计划内审批和失败救场，还要测漏接管</p><p class="rel">接 04.17、04.18、05.4 → 05.9、05.15</p></div>
+</div>
+
+<div class="zone z4 d">
+<span class="step">工序 4</span>
+<div class="zh"><h2>定分工</h2><span class="out">交：分工矩阵、兜底表、交互一页纸</span></div>
+<p class="sub">哪些 AI 做、哪些人做、长什么样</p>
+<div class="st"><div class="t"><span class="code">05.9</span><span class="n">人机分工与兜底设计</span></div><p>每个动作按风险、可逆、频率、能否验证定到四档之一；预设六种兜底情况，每种给用户一条出路；档位按数据放开，也写好收回条件</p><p class="rel">接 04.16、04.17、05.7 → 05.10、05.14、05.11</p></div>
+<div class="st"><div class="t"><span class="code">05.10</span><span class="n">交互形态与体验设计</span></div><p>形态按四问选，不默认做聊天框；调用、编辑、撤销、反馈都要便宜；出错说清原因和下一步，确认只放在风险点上</p><p class="rel">接 05.9 → 05.13、05.18</p></div>
+</div>
+
+<div class="zone z5 l">
+<span class="step">工序 5</span>
+<div class="zh"><h2>放上线</h2><span class="out">交：上线准入清单</span></div>
+<p class="sub">怎么上、怎么不翻车</p>
+<div class="st"><div class="t"><span class="code">05.11</span><span class="n">评测上线闭环、门禁与灰度</span></div><p>看结果前写死准入清单；每次改提示词、换模型都自动跑回归；先影子再灰度，暂停和回退分开写、带最小样本；上线后盯漂移和供应商换版</p><p class="rel">接 05.1、05.19、05.2 → 05.14、05.15、07 章</p></div>
+</div>
+
+<div class="zone z6 l">
+<span class="step">工序 6</span>
+<div class="zh"><h2>守安全</h2><span class="out">交：幻觉治理卡、安全清单、合规交付物</span></div>
+<p class="sub">会不会编、会不会被攻击、合不合规</p>
+<div class="st"><div class="t"><span class="code">05.13</span><span class="n">幻觉治理</span></div><p>先定口径：按断言还是按回答、事实性还是忠实性；矛盾和缺证据分开报；幻觉率要和回答率一起看，免责声明替代不了正确</p><p class="rel">接 03.5、04.23、05.19 → 05.14、05.12</p></div>
+<div class="st"><div class="t"><span class="code">05.14</span><span class="n">AI 安全保障机制</span></div><p>一条链七环，从输入防护到红队；任何一环都会被绕过，所以要叠加；产品经理管每环落成什么规则、谁负责、怎么验证</p><p class="rel">接 04.15、04.17、06.7.4、05.13 → 05.12、05.11</p></div>
+<div class="st"><div class="t"><span class="code">05.12</span><span class="n">安全合规</span></div><p>国内三份办法各管什么；备案或登记；个人信息最小必要、敏感信息单独同意；上线前交数据清单、标识方案、投诉流程。具体判断找法务</p><p class="rel">接 05.14、06.7.6 → 05.11、05.18</p></div>
+</div>
+
+<div class="zone z7 l">
+<span class="step">工序 7</span>
+<div class="zh"><h2>算账落地</h2><span class="out">交：ROI 表、知识治理表、驻场诊断报告</span></div>
+<p class="sub">值不值、知识谁管、怎么进客户现场</p>
+<div class="st"><div class="t"><span class="code">05.15</span><span class="n">成本与 ROI</span></div><p>总成本不只模型调用，还有人工兜底、返工、评测和知识运营；收益要有基线、能归因，省下的时间变成钱才算；按成本表、收益表、敏感性三步算</p><p class="rel">接 03.1、04.20、05.7 → 05.18、05.0</p></div>
+<div class="st"><div class="t"><span class="code">05.16</span><span class="n">知识工程与知识库治理</span></div><p>出事多半是治理不是检索：每条知识有负责人、版本、适用范围；按订单适用的版本取，按提问人身份过滤；答不上的问题回流成新条目</p><p class="rel">接 04.2、04.23、05.3 → 05.17、05.18</p></div>
+<div class="st"><div class="t"><span class="code">05.17</span><span class="n">智能问数与 NL2SQL</span></div><p>一句提问变成 SQL、查数、出图；难点是口径，用语义层和指标字典事先定死；结果附 SQL 和口径给人复核</p><p class="rel">接 02.1、02.2、05.16 → 05.18</p></div>
+<div class="st"><div class="t"><span class="code">05.18</span><span class="n">FDE 式落地</span></div><p>第一周先观察、访谈，把问题量化成量、耗时、错误、损失；按可省多少和能否验证挑介入点；试点看持续使用，方法写成别人能复用的文档</p><p class="rel">接 01.6、01.10、05.9、05.15 → 05.0</p></div>
+</div>
+
+<div class="zone z8 app">
+<span class="step">总览</span>
+<div class="zh"><h2>串起来</h2><span class="out">交：面试时一条链讲完</span></div>
+<p class="sub">被问“你怎么做一个 AI 功能”</p>
+<div class="st"><div class="t"><span class="code">05.0</span><span class="n">本章总览：从定标准到上线复盘</span></div><p>七道工序一条链，每道交一份文件、下一道拿它当输入；按这条链讲，每道说一个数或一张表；每份文件都要追得到证据</p><p class="rel">接全章 → 07 章平台搭建；简历“模型选型与评测”“成本治理”</p></div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap lines">
+
+<div>
+<h2 class="sec">一个问题走完全章</h2>
+<p class="secp">【虚构】小林做电商平台的 AI 售后客服，从立项到第一次复盘。（数字取自正文的虚构例子和手算，见 05.0 第二节）</p>
+<ol class="walk">
+<li><span class="code">05.1·05.19</span><b>什么叫好</b><span>读 100 条真实对话，找出 5 类失败；把“政策结论一致”写成规则卡，两人试标一致率达标；门槛定为常见层 ≥ 95%（人工基线 93%），编造单号一票否决</span></li>
+<li><span class="code">05.2·05.4</span><b>怎么判、判得准吗</b><span>单号用规则查；政策结论交模型评委，先拿 100 条人工标注验收：TPR 60% 偏低，补示例后测试集升到 82%；线上评委报 78.5% 通过，修正成约 70% 再汇报</span></li>
+<li><span class="code">05.3</span><b>错了改哪</b><span>“耳机没声音能退吗”答成不能退，同版本重跑 5 次 4 次错；逐层排除归因到检索层，补条款说法，跑完三批回归后把这条补进评测集</span></li>
+<li><span class="code">05.7</span><b>办成了吗</b><span>自动完成 65%、人协助完成 20%，三个数一起报；转人工率降了但投诉升了，就去测漏接管：没转的里抽样人判，转出去的也要抽</span></li>
+<li><span class="code">05.9·05.10</span><b>谁做、长什么样</b><span>查物流全自动，小额退款受限自动，大额退款确认后执行，投诉只给人摘要；界面分清“申请已提交”等已知进度和“超时待查”，后者查清前不让重复提交</span></li>
+<li><span class="code">05.11</span><b>怎么放量</b><span>换模型前写好准入清单；影子 3 天，候选版不改订单；灰度 1%→10%→50%→100%，每档满 400 个任务后投诉超 1.2% 先停止扩量，查实是新版问题再退回</span></li>
+<li><span class="code">05.13·05.14·05.12</span><b>会不会出事</b><span>800 条断言里矛盾 2%、缺证据 5.5% 分开报，按严重度设门槛；能发邮件的工具按七环加限制；隐私政策和标识方案交法务</span></li>
+<li><span class="code">05.15</span><b>值不值</b><span>每月成本从 60 万降到 32 万；最敏感的是自动解决率和质量，钱该花在评测和知识运营上；评测集上高 2 个点只是这一次的估计，不保证推广后也高</span></li>
+<li><span class="code">05.16·05.11</span><b>复盘</b><span>三个月后答出旧政策、泄露内部价：知识补元数据和适用范围，按订单适用的版本答；检索按提问人身份过滤；每周把线上失败回流评测集</span></li>
+<li class="end"><span class="code">05.0</span><b>交出一页判断</b><span>什么叫好 → 判得准吗 → 办成了吗 → 谁来做 → 怎么放量和回退 → 会不会出事 → 值不值；每一步说一个数或一张表</span></li>
+</ol>
+</div>
+
+<p class="foot">正文全文：<a href="05_AI产品方法.md">05_AI产品方法.md</a>；面试题：<a href="05_面试题.md">05_面试题.md</a>。依据：<a href="05_AI产品方法.md">第 5 章正文《05 AI 产品方法》</a> v1（2026-12-08），本章一页纸和 05.0 总览。上面的数字都是正文里的虚构例子和手算，用来说明方法，不是实测。05.5 采纳率（写作、代码补全这类“给建议”产品）、05.17 智能问数、05.18 驻场落地不在这条客服链上，例子分别见各节。</p>
+</div>
+</section>
+</main>
+</body>
+</html>
