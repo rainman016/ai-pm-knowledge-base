@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 实践与工程常识地图</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 07 章知识地图：版式沿用 06 章地图；四块分区（一次点击怎么跑／上线与排查／带 AI 做出来／角色与延伸）＋收章总览＋一个问题走完全章 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10161c);--ink:light-dark(#18232c,#e6edf2);--muted:light-dark(#53616c,#9fb0bc);
+--band:light-dark(#4fb3a5,#174a45);--bandink:light-dark(#0b2522,#e9fbf8);
+--zone:light-dark(#eef7f5,#162229);--card:light-dark(#ffffff,#121c22);
+--line:light-dark(#cfe5e0,#2b3d45);
+--code:light-dark(#0f766e,#5fd4c4);--accent:light-dark(#c2410c,#ff9a6b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.num,.code{font-family:Outfit,"Noto Sans SC",sans-serif}
+.hero{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+.lede{font-size:17px;margin:0;max-width:38em}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.figs div{border-top:2px solid currentColor;padding-top:8px}
+.figs b{display:block;font:600 clamp(30px,3.6vw,44px)/1 Outfit,sans-serif}
+.figs span{font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--muted);margin-bottom:16px;align-items:center}
+.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;row-gap:16px}
+.zone{background:var(--zone);border-radius:14px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.zh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px;margin-bottom:2px}
+.zh h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.zh h2 small{font:600 14px Outfit,sans-serif;color:var(--code);margin-left:6px}
+.out{font-size:13px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.st .t{display:flex;align-items:baseline;gap:7px}
+.st .code{font-size:13px;font-weight:600;color:var(--code);white-space:nowrap}
+.st .n{font-size:15px;font-weight:700;flex:1}
+.st p{margin:3px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.next{font-size:13px;color:var(--ink);margin:4px 2px 0;padding:6px 10px;border-left:3px solid var(--code);background:var(--card);border-radius:0 8px 8px 0}
+.bed{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px}
+.bed>b{font-size:16px;padding:0 6px}
+.bed .st{background:transparent;border-color:color-mix(in srgb,var(--bg) 30%,transparent)}
+.bed .st .code{color:var(--band)}
+.bed .st p{color:color-mix(in srgb,var(--bg) 80%,transparent)}
+h2.sec{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+.secp{font-size:14px;color:var(--muted);margin:0 0 14px}
+.walk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.walk li{border-left:4px solid var(--band);padding:4px 0 4px 12px}
+.walk li.end{border-left-color:var(--accent)}
+.walk .code{font-size:13px;font-weight:600;color:var(--code)}
+.walk b{display:block;font-size:16px}
+.walk span{font-size:14px;color:var(--muted)}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:28px}
+@media(max-width:1040px){
+.bed{grid-template-columns:minmax(0,1fr)}
+.walk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:640px){
+.hero .wrap{grid-template-columns:minmax(0,1fr)}
+.map{grid-template-columns:minmax(0,1fr)}
+.walk{grid-template-columns:minmax(0,1fr)}
+.figs b{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<h1>AI 实践与工程常识地图</h1>
+<p style="font-size:14px;margin:8px 0 0"><a href="07_AI实践与工程常识.md">→ 阅读本章正文</a>｜<a href="../README.md">返回总目录</a></p>
+<p class="lede">一个 AI 功能从想法到“能跑、能上线、坏了能定位”。四块：一次点击怎么跑、上线与排查、带 AI 做出来、角色与延伸；07.0 把它们串成一条链。讲到能和研发顺畅沟通、能自己做 Demo 为止，具体接法和配置不展开。</p>
+</div>
+<div class="figs">
+<div><b>11</b><span>知识点</span></div>
+<div><b>5</b><span>站：一次请求</span></div>
+<div><b>9</b><span>个阶段对齐研发</span></div>
+<div><b>55</b><span>道面试题</span></div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="band">
+<div class="wrap">
+<div class="key"><span>读法：先懂链路（左上），再懂上线和排查（右上），再学带 AI 做（左下）</span></div>
+<div class="map">
+
+<div class="zone">
+<div class="zh"><h2>一次点击怎么跑</h2><span class="out">PM 的活：用户等多久、失败退不退、高峰撑不撑得住</span></div>
+<div class="st"><div class="t"><span class="code">07.3</span><span class="n">前端、后端与完整任务链</span></div><p>前端 → 后端 → 数据库 → 模型 → 回前端，“按钮有反应”只说明第一站在动；几秒内用同步、文字用流式，半分钟以上或用户会离开用异步任务＋任务编号；状态和结果分开存，“完成”以结果能读到为准</p></div>
+<div class="st"><div class="t"><span class="code">07.4</span><span class="n">API、JSON、数据库与一致性</span></div><p>接口契约写清发什么、回什么、错了回什么；同一个库靠事务同成同败，牵涉模型、支付靠状态机＋补偿＋幂等；调模型多了计费、限速、超时、格式不保证，重试只放一层（层层相乘）</p></div>
+<div class="st"><div class="t"><span class="code">07.8</span><span class="n">计算机基础（面试级）</span></div><p>用数量级想问题：查找几步、网络往返多久、索引省几页（三层 B+ 树约两千万行，点查读 3 页，编者估）、一台机器同时接几个请求；拿不准就要执行计划</p></div>
+<p class="next">→ 链路通了，怎么安全上线、坏了怎么找，接右边</p>
+</div>
+
+<div class="zone">
+<div class="zh"><h2>上线与排查</h2><span class="out">PM 的活：出事圈多小、坏了几步定位</span></div>
+<div class="st"><div class="t"><span class="code">07.5</span><span class="n">版本管理、CI/CD、容器与部署</span></div><p>提交 → PR 评审 → CI 自动检查 → 分环境发布；密钥不进代码；容器分清停止和删除；出事先靠灰度和功能开关圈小影响，回退代码不等于恢复数据</p></div>
+<div class="st"><div class="t"><span class="code">07.10</span><span class="n">读代码、日志与问题排查</span></div><p>沿五站找第一个不对的地方：复现 → 看请求 → 看日志 → 看数据；请求、任务、追踪三种编号别混；AI 答错再分代码、检索、提示词、模型；敏感场景只留最少字段</p></div>
+<p class="next">← 07.3 的五站，就是排查时的地图</p>
+</div>
+
+<div class="zone">
+<div class="zh"><h2>带 AI 做出来</h2><span class="out">PM 的活：要验证什么、怎么验对</span></div>
+<div class="st"><div class="t"><span class="code">07.1</span><span class="n">AI 编程做 Demo：验证问题而非只看页面</span></div><p>先写一页规格（假设、用户、完成条件、不做什么）；Demo 分四级，别拿第 1 级的漂亮页面回答第 4 级的问题；交给工程时说清哪些验过、哪些没有</p></div>
+<div class="st"><div class="t"><span class="code">07.6</span><span class="n">带 AI 施工：规格、拆解、上下文与验收</span></div><p>你出规格和验收标准，AI 一次做一块、竖着切；每块给能跑的检查，另开只读会话挑假实现；危险动作人点头，生产写权限不给 AI；效果按实际交付时间算</p></div>
+<div class="st"><div class="t"><span class="code">07.2</span><span class="n">Agent 平台搭建与发布</span></div><p>Dify、扣子把模型、知识库、工具、流程做成积木一键发布；省掉胶水代码，省不掉规格、评测和看日志；选型比自部署、可观测、可迁移</p></div>
+<p class="next">→ 做出来之后要上线，回到上面两块</p>
+</div>
+
+<div class="zone">
+<div class="zh"><h2>角色与延伸</h2><span class="out">PM 的活：讲清谁做了什么、内容管线怎么算账</span></div>
+<div class="st"><div class="t"><span class="code">07.7</span><span class="n">产品工程师与 AI 全栈产品</span></div><p>PM 管结果和判断，产品工程师写生产代码，FDE 驻场落地；PM 提生产 PR 有个案、普及率未知；面试把“我定的”和“AI 写的”分开讲，各配证据</p></div>
+<div class="st"><div class="t"><span class="code">07.9</span><span class="n">AIGC 内容生产管线</span></div><p>模板 → 批量生成 → 质检 → 后期 → 审核和标识；模型费常是小头，人工筛和修是大头；三个比率分母各不同；2025-09-01 起要加显式、隐式两种标识，裁切转码后两种都要复查</p></div>
+<p class="next">← 07.6 的验收证据，就是 07.7 面试时讲“我做了什么”的底气</p>
+</div>
+
+<div class="bed">
+<b>收章总览</b>
+<div class="st"><div class="t"><span class="code">07.0</span><span class="n">一个 AI 功能从 Demo 到上线</span></div><p>定问题 → 做 Demo → 工程化 → 上线 → 坏了能查，九个阶段各和研发对齐一个关键问题；硬门槛不看总比例（漏一条转介就不能放量）；面试两分钟讲清这条链路，再挂一个亲手定位过的问题</p></div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2 class="sec">一个问题走完全章</h2>
+<p class="secp">老板说：“给 CBT 日记助手加个‘说一段话，自动整理成日记草稿’，下周能上吗？”</p>
+<ol class="walk">
+<li><span class="code">07.1</span><b>先定要验证什么</b><span>假设“能说就不用打字，用户记得更勤”；一页规格写清不做什么（不诊断、不评疗效）；下周目标定第 3 级（真接转写和模型），再找 5 个人用 3 天</span></li>
+<li><span class="code">07.6</span><b>竖着拆、块块可验</b><span>第一块就打通“录音 → 转文字 → 整理草稿 → 页面”最短的一条；每块有能跑的检查，另开只读会话挑漏</span></li>
+<li><span class="code">07.2</span><b>平台还是代码</b><span>效果先在平台上试；要和现有账号、次数打通，主流程用代码写</span></li>
+<li><span class="code">07.3</span><b>用户怎么等</b><span>转写加整理可能要几十秒 → 异步任务＋任务编号，显示阶段名；离开再回来能找回草稿</span></li>
+<li><span class="code">07.4</span><b>失败退不退次数</b><span>扣次数和调模型不在一个系统 → 状态机，失败退次数，按编号防重复；模型回的 JSON 后端再验一遍</span></li>
+<li><span class="code">07.8</span><b>高峰撑不撑得住</b><span>晚上集中录音：算每秒多少请求、每个多久，厂商限额够不够，要不要排队</span></li>
+<li><span class="code">07.5 → 07.10</span><b>上线和排查</b><span>先放 5% 用户并配开关；出错按任务编号查阶段、耗时、错误类别，日记原文不进日志</span></li>
+<li class="end"><b>交出一页判断</b><span>下周能交第 3 级 Demo 和 5 人试用结论，不能全量；全量前先过硬门槛（转介、看不到别人的日记）和灰度计划</span></li>
+</ol>
+
+<p class="foot">正文全文：<a href="07_AI实践与工程常识.md">07_AI实践与工程常识.md</a>（v1.1，2026-12-07）；面试题集中在 <a href="07_面试题.md">07_面试题.md</a>（55 题）。示意数字和编者估算正文已标；二手说法正文就地标注。</p>
+</div>
+</section>
+</main>
+</body>
+</html>
