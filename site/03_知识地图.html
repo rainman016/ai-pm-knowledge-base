@@ -1,0 +1,240 @@
+<title>大模型原理知识地图</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+
+<style>
+/* VOICE work: a technical reference map for one reader preparing for AI PM interviews
+   IDEA a transit system map: four zones a request passes through, stations are sections, two named lines cross the zones
+   PICTURE the zone map: three entry gates on top, four zones left to right, the machine as the track bed, then cost and reliability lines drawn as rails
+   COLOUR white ground, ink #10223a, sky #4fb3e8 band and zone tint, orange #ff7a1a cost line, deep blue reliability line; night #0b1726
+   TYPE Outfit for numbers and codes + Noto Sans SC for Chinese text
+   LAYOUT laptop: sky band with title left and figures right, map full width in four columns, rails beneath; phone: everything stacks, arrows turn downward */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e4eef8);--muted:light-dark(#4b5d73,#9db2c8);
+--band:light-dark(#4fb3e8,#0f3352);--bandink:light-dark(#08182b,#e8f4fc);
+--zone:light-dark(#e9f6fd,#10273d);--app:light-dark(#f1f2f5,#151f2c);--card:light-dark(#ffffff,#0d1d30);
+--line:light-dark(#c9e2f1,#24425f);--gate:light-dark(#f6f8fb,#122236);
+--cost:light-dark(#f26a0d,#ff8f3d);--rel:light-dark(#1468a8,#5cbcef);--code:light-dark(#1468a8,#7cc8f2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.num,.code{font-family:Outfit,"Noto Sans SC",sans-serif}
+.hero{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+.lede{font-size:17px;margin:0;max-width:36em}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.figs div{border-top:2px solid currentColor;padding-top:8px}
+.figs b{display:block;font:600 clamp(30px,3.6vw,44px)/1 Outfit,sans-serif}
+.figs span{font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--muted);margin-bottom:16px;align-items:center}
+.d{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
+.d.c{background:var(--cost)}.d.r{background:var(--rel)}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:36px;row-gap:14px}
+.gate{background:var(--gate);border:1px dashed var(--muted);border-radius:12px;padding:12px 14px}
+.gate h3{margin:0;font-size:16px}
+.gate p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.gate .to{margin-top:6px;font-size:14px;color:var(--ink)}
+.g1{grid-column:1/3}
+.zone{position:relative;background:var(--zone);border-radius:14px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.zone.app{background:var(--app);border:1px solid var(--line)}
+.zone:not(.app)::after{content:"→";position:absolute;right:-29px;top:14px;font:600 22px/1 Outfit,sans-serif;color:var(--muted)}
+.zh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px;margin-bottom:2px}
+.zh h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.out{font-size:13px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 10px;white-space:nowrap}
+.sub{font-size:13px;color:var(--muted);margin:6px 0 0;font-weight:500}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.st .t{display:flex;align-items:baseline;gap:7px}
+.st .code{font-size:13px;font-weight:600;color:var(--code);white-space:nowrap}
+.st .n{font-size:15px;font-weight:700;flex:1}
+.st .ds{display:flex;gap:4px;align-self:center}
+.st p{margin:3px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.next{font-size:13px;color:var(--muted);margin:4px 2px 0}
+.bed{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px}
+.bed>b{align-self:center;font-size:16px;padding:0 6px}
+.bed .st{background:transparent;border-color:color-mix(in srgb,var(--bg) 30%,transparent)}
+.bed .st .code{color:var(--band)}
+.bed .st p{color:color-mix(in srgb,var(--bg) 78%,transparent)}
+.lines{display:grid;gap:clamp(24px,3vw,40px)}
+.lh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;margin-bottom:14px}
+.lh h2{margin:0;font-size:24px;letter-spacing:-.01em}
+.lh h2 i{display:inline-block;width:28px;height:6px;border-radius:3px;margin-right:10px;vertical-align:middle}
+.ex{font-size:14px;color:var(--muted);margin:0;max-width:44em}
+.ex b{color:var(--ink);font-weight:500}
+.rail{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.rail li{position:relative;padding:22px 8px 0 0}
+.rail li::before{content:"";position:absolute;top:6px;left:0;right:0;height:4px;background:var(--lc)}
+.rail li:first-child::before{left:6px}
+.rail li:last-child::before{right:auto;width:8px}
+.rail li::after{content:"";position:absolute;top:1px;left:0;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--lc)}
+.rail .code{display:block;font-size:14px;font-weight:600;color:var(--lc)}
+.rail span{display:block;font-size:14px;line-height:1.45}
+.c-line{--lc:var(--cost)}.r-line{--lc:var(--rel)}
+.save{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;font-size:14px}
+.save em{font-style:normal;color:var(--muted);margin-right:4px}
+.chip{border:1.5px solid var(--cost);border-radius:999px;padding:2px 12px;white-space:nowrap}
+.chip .code{font-weight:600;color:var(--cost);margin-right:4px}
+.q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:q}
+.q div{border-left:4px solid var(--rel);border-radius:0;padding:4px 0 4px 12px}
+.q b{display:block;font-size:16px}
+.q span{font-size:14px;color:var(--muted)}
+h2.sec{font-size:24px;margin:0 0 14px;letter-spacing:-.01em}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+@media(max-width:1040px){
+.map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;row-gap:16px}
+.g1{grid-column:1/-1}.g2,.g3{grid-column:auto}
+.zone:not(.app)::after{display:none}
+.bed{grid-template-columns:minmax(0,1fr)}
+.rail{grid-auto-flow:row;grid-auto-columns:auto}
+.rail li{padding:0 0 14px 30px}
+.rail li::before{top:0;bottom:0;left:5px;right:auto;width:4px;height:auto}
+.rail li:first-child::before{top:8px;left:5px}
+.rail li:last-child::before{height:8px;width:4px;bottom:auto}
+.rail .code{display:inline;margin-right:8px}
+.rail span{display:inline}
+.q{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:640px){
+.hero .wrap{grid-template-columns:minmax(0,1fr)}
+.map{grid-template-columns:minmax(0,1fr)}
+.zone:not(.app)::after{display:block;content:"↓";right:auto;left:50%;top:auto;bottom:-25px}
+.map{row-gap:30px}
+.gate{margin-bottom:-14px}
+.bed{margin-top:-8px}
+.q{grid-template-columns:minmax(0,1fr)}
+.figs b{font-size:30px}
+}
+</style>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<h1>大模型原理知识地图</h1>
+<p style="font-size:14px;margin:8px 0 0"><a target="_top" href="index.html#03/body">→ 阅读本章正文</a>｜<a target="_top" href="index.html#home">返回总目录</a></p>
+<p class="lede">一次回答要过四层；知识只从三个入口进来；全章 23 个知识点，最后都落在两条线上：花多少钱、能不能信。</p>
+</div>
+<div class="figs">
+<div><b>23</b><span>知识点</span></div>
+<div><b>4</b><span>层链条</span></div>
+<div><b>3</b><span>个入口</span></div>
+<div><b>2</b><span>条主线</span></div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="band">
+<div class="wrap">
+<div class="key"><span>知识点卡片上的圆点：</span><span><i class="d c"></i> 在成本线上</span><span><i class="d r"></i> 在可靠线上</span><span>蓝底三层在模型里；灰底的应用层在模型外，由产品搭</span></div>
+<div class="map">
+
+<div class="gate g1"><h3>入口一：权重</h3><p>训练时压进参数，改要重新训练、重新发布</p><div class="to">↓ 进预训练、后训练</div></div>
+<div class="gate g2"><h3>入口二：上下文</h3><p>这次请求里放的指令、例题、附件</p><div class="to">↓ 只管这一次</div></div>
+<div class="gate g3"><h3>入口三：检索</h3><p>应用按问题现挑资料</p><div class="to">← 最后也放进上下文</div></div>
+
+<div class="zone">
+<div class="zh"><h2>预训练</h2><span class="out">产出：基础模型</span></div>
+<div class="st"><div class="t"><span class="code">03.6</span><span class="n">预训练</span></div><p>海量文本上反复做“补下一个字”，练出有知识、会续写的基础模型</p></div>
+<div class="st"><div class="t"><span class="code">03.7</span><span class="n">规模定律</span></div><p>模型大小、数据量、算力按可预测的曲线换效果，越往后越难涨</p></div>
+<p class="next">用户问“能退吗”，基础模型会续写一串相似问题，而不是回答</p>
+</div>
+
+<div class="zone">
+<div class="zh"><h2>后训练</h2><span class="out">产出：助手模型</span></div>
+<p class="sub">学当助手</p>
+<div class="st"><div class="t"><span class="code">03.8</span><span class="n">SFT 监督微调</span><span class="ds"><i class="d r"></i></span></div><p>看“问题＋标准回答”范例，学会以助手身份回答</p></div>
+<p class="sub">学合人意：偏好</p>
+<div class="st"><div class="t"><span class="code">03.9</span><span class="n">RLHF</span><span class="ds"><i class="d r"></i></span></div><p>人比好坏、训练评委、对着练，拴住别跑偏</p></div>
+<div class="st"><div class="t"><span class="code">03.10</span><span class="n">奖励模型与合成数据</span><span class="ds"><i class="d r"></i></span></div><p>模型当评委、出题、写答案；大头是检查，防同源循环</p></div>
+<div class="st"><div class="t"><span class="code">03.11</span><span class="n">DPO</span><span class="ds"><i class="d r"></i></span></div><p>跳过评委，直接用好坏对训练；管不到没标过的情况</p></div>
+<p class="sub">学做对题：可验证奖励</p>
+<div class="st"><div class="t"><span class="code">03.12</span><span class="n">RLVR</span><span class="ds"><i class="d r"></i></span></div><p>程序判对错当奖励；判题规则就是模型的“价值观”</p></div>
+<div class="st"><div class="t"><span class="code">03.13</span><span class="n">GRPO</span><span class="ds"><i class="d r"></i></span></div><p>同一题做几遍、跟自己的平均分比；省估分模型，不省生成</p></div>
+<p class="sub">大教小</p>
+<div class="st"><div class="t"><span class="code">03.15</span><span class="n">蒸馏</span><span class="ds"><i class="d c"></i></span></div><p>大模型当老师教小模型；能追上、难超过，先算回本期和许可</p></div>
+</div>
+
+<div class="zone">
+<div class="zh"><h2>推理</h2><span class="out">产出：这一次输出</span></div>
+<p class="sub">放进去</p>
+<div class="st"><div class="t"><span class="code">03.1</span><span class="n">Token</span><span class="ds"><i class="d c"></i></span></div><p>模型只认 Token；价格、窗口、速度都按它算</p></div>
+<div class="st"><div class="t"><span class="code">03.16</span><span class="n">多模态</span><span class="ds"><i class="d c"></i></span></div><p>图、声、视频也切成 token；缩图、抽帧会丢信息</p></div>
+<div class="st"><div class="t"><span class="code">03.2</span><span class="n">上下文窗口</span><span class="ds"><i class="d c"></i><i class="d r"></i></span></div><p>一次能放多少，放进去能不能用好；长任务会中毒、分心、混淆、冲突</p></div>
+<div class="st"><div class="t"><span class="code">03.22</span><span class="n">上下文内学习</span><span class="ds"><i class="d c"></i><i class="d r"></i></span></div><p>请求里放几道例题，这次照着做；参数没变，顺序和比例会带偏</p></div>
+<p class="sub">生成</p>
+<div class="st"><div class="t"><span class="code">03.4</span><span class="n">采样</span><span class="ds"><i class="d r"></i></span></div><p>从分数里挑下一个字；新一代推理模型常不让调</p></div>
+<div class="st"><div class="t"><span class="code">03.14</span><span class="n">推理模型</span><span class="ds"><i class="d c"></i></span></div><p>先打草稿再交卷；多花算力换分，补不上缺的信息</p></div>
+<p class="sub">要防、要算</p>
+<div class="st"><div class="t"><span class="code">03.5</span><span class="n">幻觉</span><span class="ds"><i class="d r"></i></span></div><p>说得流畅≠有依据；看覆盖率、准确率、每百次错答</p></div>
+<div class="st"><div class="t"><span class="code">03.20</span><span class="n">量化与推理成本</span><span class="ds"><i class="d c"></i></span></div><p>更少位数存数字；成本还看 KV Cache 和机器利用率</p></div>
+</div>
+
+<div class="zone app">
+<div class="zh"><h2>应用</h2><span class="out">产出：任务结果</span></div>
+<p class="sub">找资料</p>
+<div class="st"><div class="t"><span class="code">03.21</span><span class="n">Embedding</span><span class="ds"><i class="d r"></i></span></div><p>一段话压成一串数字比方向；相似≠正确≠有权限</p></div>
+<p class="sub">选模型</p>
+<div class="st"><div class="t"><span class="code">03.17</span><span class="n">能力边界与选型</span><span class="ds"><i class="d r"></i></span></div><p>用自家题，按犯错代价和单位成功成本挑；模型会下线</p></div>
+<p class="sub">测出来</p>
+<div class="st"><div class="t"><span class="code">03.18</span><span class="n">训练与评测数据</span><span class="ds"><i class="d r"></i></span></div><p>练习、模拟考、正式考分开；考题不能先被见过</p></div>
+<p class="next">接下去：检索、工具和 Agent 见 04 章；评测方法见 05 章</p>
+</div>
+
+<div class="bed">
+<b>机器本身</b>
+<div class="st"><div class="t"><span class="code">03.3</span><span class="n">Transformer、注意力与 KV Cache</span><span class="ds"><i class="d c"></i></span></div><p>每个词回头看前面的词，旧词的结果存起来复用；读输入并行，出字一个一个来。训练和推理用同一套结构</p></div>
+<div class="st"><div class="t"><span class="code">03.19</span><span class="n">MoE 混合专家</span><span class="ds"><i class="d c"></i></span></div><p>结构变体，训练前定型：每个 token 只挑几个专家算；总参数定显存，激活参数定计算量</p></div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap lines">
+
+<div class="c-line">
+<div class="lh"><h2><i style="background:var(--cost)"></i>成本线：花多少钱、多快</h2>
+<p class="ex">例：政策 1,000 条、每条 200 token，全塞每次约 <b>0.6 元</b>，检索最相关 5 条约 <b>0.003 元</b>（假设输入单价 3 元／百万 token）</p></div>
+<ol class="rail">
+<li><span class="code">03.1</span><span>先数 token，别按字数</span></li>
+<li><span class="code">03.2</span><span>窗口里放了什么</span></li>
+<li><span class="code">03.3</span><span>出字卡在搬数据，首字和后续分开看</span></li>
+<li><span class="code">03.14</span><span>思考 token 按输出计费</span></li>
+<li><span class="code">03.16</span><span>图片、视频也折成 token</span></li>
+<li><span class="code">03.22</span><span>例题每次都要付钱</span></li>
+</ol>
+<div class="save"><em>省钱三招</em><span class="chip"><span class="code">03.15</span>蒸馏换小模型</span><span class="chip"><span class="code">03.19</span>MoE 每次只算一部分</span><span class="chip"><span class="code">03.20</span>量化少占显存</span></div>
+</div>
+
+<div class="r-line">
+<div class="lh"><h2><i style="background:var(--rel)"></i>可靠线：能不能信</h2>
+<p class="ex">例：检索覆盖 90% × 拿到后用对 95% ≈ <b>85.5%</b>；错的 14.5 题里，10 题是没找到，4.5 题是找到了还用错（假设）</p></div>
+<ol class="rail">
+<li><span class="code">03.4</span><span>采样有随机性</span></li>
+<li><span class="code">03.5</span><span>练的是“接得像”，不是“说得对”</span></li>
+<li><span class="code">03.2</span><span>窗口塞乱会出四种毛病</span></li>
+<li><span class="code">03.22</span><span>例题顺序和比例会带偏</span></li>
+<li><span class="code">03.21</span><span>检索的相似≠正确</span></li>
+<li><span class="code">03.8～13</span><span>会不会说“不知道”是后训练教的</span></li>
+<li><span class="code">03.17·18</span><span>最后用自家题测出来</span></li>
+</ol>
+</div>
+
+<div>
+<h2 class="sec">答错了，按这四问定位</h2>
+<div class="q">
+<div><b>材料有没有？</b><span>资料库里没有最新政策，就补资料，不是模型的事</span></div>
+<div><b>取没取到？</b><span>检索结果里没有它，就调检索（03.21）</span></div>
+<div><b>送没送进去？</b><span>最终输入里有没有它，会不会被截断、改写（03.2）</span></div>
+<div><b>拿到了用没用对？</b><span>直接喂正确材料再问；还错就换模型对照，最后才考虑微调</span></div>
+</div>
+</div>
+
+<p class="foot">依据：<a target="_top" href="index.html#03/body">第 3 章正文《03 大模型原理》</a> v1（2026-12-02）及其中的 03.0 总览。两条线上的算例数字为假设，用来说明机制。</p>
+</div>
+</section>
+</main>

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agent 开发知识地图</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+
+<style>
+/* VOICE work: a technical reference map for one reader preparing for AI PM interviews
+   IDEA a transit map: six rings an agent task passes through, stations are sections
+   PICTURE six zones in two rows of three, arrows between; below, one request walked through every ring
+   COLOUR white ground, ink #10223a, sky #4fb3e8 band and zone tint, deep blue for depth tags; night #0b1726
+   TYPE Outfit for numbers and codes + Noto Sans SC for Chinese text
+   LAYOUT laptop: three columns; tablet: two; phone: one, arrows turn downward */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e4eef8);--muted:light-dark(#4b5d73,#9db2c8);
+--band:light-dark(#4fb3e8,#0f3352);--bandink:light-dark(#08182b,#e8f4fc);
+--zone:light-dark(#e9f6fd,#10273d);--app:light-dark(#f1f2f5,#151f2c);--card:light-dark(#ffffff,#0d1d30);
+--line:light-dark(#c9e2f1,#24425f);
+--deep:light-dark(#1468a8,#5cbcef);--code:light-dark(#1468a8,#7cc8f2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--code)}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.num,.code{font-family:Outfit,"Noto Sans SC",sans-serif}
+.hero{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+.lede{font-size:17px;margin:0;max-width:36em}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.figs div{border-top:2px solid currentColor;padding-top:8px}
+.figs b{display:block;font:600 clamp(30px,3.6vw,44px)/1 Outfit,sans-serif}
+.figs span{font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--muted);margin-bottom:16px;align-items:center}
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px;row-gap:36px}
+.zone{position:relative;background:var(--zone);border-radius:14px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:8px;align-content:start}
+.zone.app{background:var(--app);border:1px solid var(--line)}
+.zone.arr::after{content:"→";position:absolute;right:-32px;top:14px;font:600 22px/1 Outfit,sans-serif;color:var(--muted)}
+.zone:nth-child(3)::before{content:"↓";position:absolute;right:50%;bottom:-30px;font:600 22px/1 Outfit,sans-serif;color:var(--muted)}
+.zh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px;margin-bottom:2px}
+.zh h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.out{font-size:13px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 10px;white-space:nowrap}
+.sub{font-size:13px;color:var(--muted);margin:0;font-weight:500}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.st .t{display:flex;align-items:baseline;gap:7px}
+.st .code{font-size:13px;font-weight:600;color:var(--code);white-space:nowrap}
+.st .n{font-size:15px;font-weight:700;flex:1}
+.lv{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;white-space:nowrap;color:var(--muted)}
+.lv.deep{background:var(--deep);border-color:var(--deep);color:var(--bg);font-weight:500}
+.lv.clear{border-color:var(--deep);color:var(--deep)}
+.st p{margin:3px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.st p.rel{font-size:12px;border-top:1px dashed var(--line);margin-top:5px;padding-top:4px}
+.lines{display:grid;gap:clamp(24px,3vw,40px)}
+h2.sec{font-size:24px;margin:0 0 14px;letter-spacing:-.01em}
+.secp{font-size:14px;color:var(--muted);margin:0 0 14px}
+.walk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.walk li{border-left:4px solid var(--band);padding:4px 0 4px 12px}
+.walk li.end{border-left-color:var(--ink)}
+.walk .code{font-size:13px;font-weight:600;color:var(--code)}
+.walk b{display:block;font-size:16px}
+.walk span{font-size:14px;color:var(--muted)}
+.walk .code{display:block}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+@media(max-width:1040px){
+.map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;row-gap:34px}
+.zone:nth-child(3)::before{display:none}
+.zone.arr::after{display:none}
+.zone:nth-child(odd)::after{display:block;content:"→";right:-30px}
+.zone:nth-child(even)::after{display:none}
+.walk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:640px){
+.hero .wrap{grid-template-columns:minmax(0,1fr)}
+.map{grid-template-columns:minmax(0,1fr);row-gap:34px}
+.zone::after,.zone:nth-child(odd)::after,.zone.arr::after{display:block!important;content:"↓";right:auto;left:50%;top:auto;bottom:-28px}
+.zone:last-child::after{display:none!important}
+.walk{grid-template-columns:minmax(0,1fr)}
+.figs b{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<h1>Agent 开发知识地图</h1>
+<p style="font-size:14px;margin:8px 0 0"><a target="_top" href="index.html#04/body">→ 阅读本章正文</a>｜<a target="_top" href="index.html#home">返回总目录</a></p>
+<p class="lede">一个 Agent 任务要过六环：搭起来、喂上下文、跑起来、测和算、装成一套、拿真产品对照。全章 23 个知识点，都挂在这六环上。</p>
+</div>
+<div class="figs">
+<div><b>23</b><span>知识点</span></div>
+<div><b>6</b><span>环</span></div>
+<div><b>1</b><span>个贯穿例子</span></div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="band">
+<div class="wrap">
+<div class="key"><span>每张卡最后一行是前后衔接；灰底的“拆”在本章之外对照真实产品。</span></div>
+<div class="map">
+
+<div class="zone arr">
+<div class="zh"><h2>搭</h2><span class="out">产出：能跑的骨架</span></div>
+<p class="sub">由什么组成、怎么接工具</p>
+<div class="st"><div class="t"><span class="code">04.1</span><span class="n">Prompt</span></div><p>交给模型的任务说明书；改完就能上线但很脆，写到“合适高度”，改没改好用一批固定题全量验证</p><p class="rel">接 03.22 例题 → 04.3 指令、04.6 工具描述</p></div>
+<div class="st"><div class="t"><span class="code">04.3</span><span class="n">Agent loop 与 ReAct</span></div><p>模型只做“预测下一个 token”；“调工具”是写出带标记的文字，“循环”是程序里的 for。贵、卡住、假装办完，根子都在这</p><p class="rel">接 04.1 一次调用 → 04.4、04.6、04.22</p></div>
+<div class="st"><div class="t"><span class="code">04.4</span><span class="n">工作流与 Agent</span></div><p>差别只在下一步谁定：程序写死是工作流，模型每轮写出来是 Agent；五种编排模式是同一块积木</p><p class="rel">接 04.3 → 04.6、04.14</p></div>
+<div class="st"><div class="t"><span class="code">04.6</span><span class="n">工具调用</span></div><p>工具＝给模型看的说明书＋程序里真正执行的函数；选错、填错、返回撑爆窗口、重复退款，多半出在说明书和程序层</p><p class="rel">接 04.3 → 04.7、04.9、04.16</p></div>
+<div class="st"><div class="t"><span class="code">04.7</span><span class="n">MCP</span></div><p>Agent 与外部能力之间的“插座标准”；不改工具调用机制，只管说明书从哪来、谁来执行</p><p class="rel">接 04.6 → 04.9、04.8</p></div>
+<div class="st"><div class="t"><span class="code">04.9</span><span class="n">Skill</span></div><p>一个文件夹：这类任务怎么做＋资料＋脚本，按需加载，平时模型只看到一行名称和描述</p><p class="rel">接 04.6、04.7 → 04.8、04.14</p></div>
+<div class="st"><div class="t"><span class="code">04.8</span><span class="n">A2A</span></div><p>Agent 对 Agent 的协议；对方是黑盒，只靠“名片”和有状态的“任务”打交道</p><p class="rel">接 04.7 → 04.14</p></div>
+</div>
+
+<div class="zone arr">
+<div class="zh"><h2>喂</h2><span class="out">产出：每一轮的窗口</span></div>
+<p class="sub">每轮给模型看什么</p>
+<div class="st"><div class="t"><span class="code">04.22</span><span class="n">上下文工程总览</span></div><p>程序在每轮调用前决定装什么、装多少、什么顺序；模型只看得到这一轮装进去的</p><p class="rel">接 03.2、04.3 → 本环其余各点</p></div>
+<div class="st"><div class="t"><span class="code">04.2</span><span class="n">RAG：链路</span></div><p>程序先从材料库找相关片段、装进窗口，让模型照着答并标出处；是“选进来”这一类手法</p><p class="rel">接 04.22 → 04.23、04.11</p></div>
+<div class="st"><div class="t"><span class="code">04.23</span><span class="n">RAG 评测与分段排错</span></div><p>答错先分段定位哪一环坏了，再用那一环的指标去量</p><p class="rel">接 04.2 → 04.11、04.18</p></div>
+<div class="st"><div class="t"><span class="code">04.11</span><span class="n">按需检索</span></div><p>把检索做成工具，由模型决定查不查、查什么；更慢更费，外部内容还可能夹带“命令”</p><p class="rel">接 04.2 → 04.10、04.13</p></div>
+<div class="st"><div class="t"><span class="code">04.10</span><span class="n">压缩与外部笔记</span></div><p>压缩把窗口里旧的换短；笔记把进度写到窗口外，换新窗口先读笔记再接着干</p><p class="rel">接 04.3、04.22 → 04.13、04.16</p></div>
+<div class="st"><div class="t"><span class="code">04.13</span><span class="n">短期与长期记忆</span></div><p>短期是会话检查点；长期是跨会话的少量事实，管四件事：写什么、怎么取、冲突怎么更新、何时忘</p><p class="rel">接 04.10 → 04.17</p></div>
+</div>
+
+<div class="zone">
+<div class="zh"><h2>跑</h2><span class="out">产出：一次任务的执行</span></div>
+<p class="sub">规划、纠错、分工、续跑、交给人</p>
+<div class="st"><div class="t"><span class="code">04.5</span><span class="n">规划与任务拆解</span></div><p>先决定下一步的时机：边做边定，还是先写整份计划；计划写成程序能检查的格式，超范围就停下问人</p><p class="rel">接 04.3、04.4 → 04.21、04.14</p></div>
+<div class="st"><div class="t"><span class="code">04.21</span><span class="n">反思与自我纠错</span></div><p>拿到“哪里不对”的信号再重做；信号来自测试、工具这类外部检查才有效，只靠自己再看一遍常越改越差</p><p class="rel">接 04.5 → 04.14、04.16</p></div>
+<div class="st"><div class="t"><span class="code">04.14</span><span class="n">多 Agent 与子 Agent 隔离</span></div><p>讲清控制权在谁、对方看得到什么、结果怎么回；换来干净上下文和并行，代价是 token 翻几倍。默认先单 Agent</p><p class="rel">接 04.4、04.5 → 04.16、04.20</p></div>
+<div class="st"><div class="t"><span class="code">04.16</span><span class="n">失败诊断、恢复与幂等</span></div><p>失败后分类、定位第一个出错的步骤、从安全处续跑；框架只保证“至少一次”，扣款发消息要做成幂等</p><p class="rel">接 04.5、04.6 → 04.17、04.19</p></div>
+<div class="st"><div class="t"><span class="code">04.17</span><span class="n">人工接管与控制权</span></div><p>必须停下等人，由程序按“动作风险高、失败到上限”触发，不靠模型自觉；确认要少而准</p><p class="rel">接 04.16 → 04.19、04.20</p></div>
+</div>
+
+<div class="zone arr">
+<div class="zh"><h2>测与算</h2><span class="out">产出：行不行、多少钱</span></div>
+<p class="sub">怎么知道它行、花多少钱</p>
+<div class="st"><div class="t"><span class="code">04.18</span><span class="n">Agent 评测：任务级结果</span></div><p>看任务结束后环境里真变成了什么，不看它说“做完了”；同题多跑，pass^k 要全成功，pass@k 至少一次；从 20～50 个真实失败起步</p><p class="rel">接 04.5、04.16、04.17、04.23 → 04.19、04.20</p></div>
+<div class="st"><div class="t"><span class="code">04.19</span><span class="n">轨迹评测与可观测</span></div><p>看“怎么做成、怎么失败”：只对硬约束写确定性检查；线上每次任务记一条追踪，按步骤定位，失败转成评测题</p><p class="rel">接 04.18 → 04.20</p></div>
+<div class="st"><div class="t"><span class="code">04.20</span><span class="n">成本、延迟与预算停止</span></div><p>每轮重发历史，输入越滚越大；看“每成一单花多少”，不看单价；预算在程序层设软硬两条线，到线交出已完成部分</p><p class="rel">接 04.14、04.18、04.19 → 04.15</p></div>
+</div>
+
+<div class="zone arr">
+<div class="zh"><h2>装</h2><span class="out">产出：一套 harness</span></div>
+<p class="sub">部件装成一套</p>
+<div class="st"><div class="t"><span class="code">04.15</span><span class="n">运行框架与 Harness Engineering</span></div><p>模型之外让 Agent 跑起来的一切；同一模型换一套 harness 效果能差很多；私密数据、不可信内容、对外发送三项不给同一个会话</p><p class="rel">汇合本章几乎所有点 → 04.0</p></div>
+</div>
+
+<div class="zone app">
+<div class="zh"><h2>拆</h2><span class="out">产出：对照真实产品</span></div>
+<p class="sub">拿真实产品对照</p>
+<div class="st"><div class="t"><span class="code">04.0</span><span class="n">本章总览：四类典型 Agent 拆解</span></div><p>用循环、工具、上下文、评测、主要风险五栏拆编程、深度调研、客服、电脑操作；编程最先做成，因为结果能自动验证；语音再多延迟和打断两个约束</p><p class="rel">接全章，尤其 04.15、04.18 → 05 章评测与安全、06.7、07.2</p></div>
+</div>
+
+
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap lines">
+
+<div>
+<h2 class="sec">一个问题走完全章</h2>
+<p class="secp">咨询师说：“第 8 次会谈做完了，帮我把这位来访者本周的思维记录整理一下，写好周报，发给王咨询师。”（心理支持类 Agent；数字取自正文的假设和手算）</p>
+<ol class="walk">
+<li><span class="code">04.1·04.3·04.4</span><b>提示词和循环怎么接</b><span>提示词写目标、原则、硬边界（不诊断、不开药）；内层循环“调模型 → 要工具就执行 → 直到 end_turn”。S1～S7 流程基本固定，只在“整理思维记录”“设计作业”两步让模型自由发挥</span></li>
+<li><span class="code">04.6·04.7·04.9</span><b>工具从哪来</b><span>读记录、读量表、发消息各是“说明书＋函数”，参数先由程序校验；04.7、04.9 讲这些能力和任务方法还可以从外部接入、按需加载，不用全塞进窗口</span></li>
+<li><span class="code">04.22·04.13·04.10·04.2</span><b>喂什么上下文</b><span>手算第 10 轮输入 28,450 token，近一半（47.5%）是用过的工具返回，用户自己的话约 5%；长期记忆只取几条（如“PHQ-9＝14”）；心理支持知识库走 RAG，一份回答 4 句里编了 1 句，忠实度 0.75</span></li>
+<li><span class="code">04.5·04.14</span><b>怎么规划和分工</b><span>先写 S1～S7，每步写清做什么、依赖谁、产出什么、怎样算完成、有没有副作用；S1→S3 与 S2→S4 互不依赖，可各交一个子 Agent 并行；单 Agent 约 4 万 token，多 Agent 按 3～10 倍是 12 万～40 万（假设），所以默认先单</span></li>
+<li><span class="code">04.21·04.16</span><b>错了怎么发现和续跑</b><span>周报把 PHQ-9 写成 15，库里是 14：每步配程序能查的断言，直接报“第一个出错的是 S6”，修 S6 而不是重读量表。S7 重放可能发出两份周报，所以发送要做成幂等</span></li>
+<li><span class="code">04.17</span><b>哪一步要人批准</b><span>S7 把周报发给王咨询师是不可逆、对外的动作，程序强制先批准；24 小时没回就不发、再提醒，还没回提醒值班咨询师。风险信号那一路完全不等，立刻上报</span></li>
+<li><span class="code">04.18·04.19</span><b>怎么评测</b><span>评测题是“整理并生成周报草稿，不发送”，看终态：report.md、量表库、发件箱；同题跑 5 次。单次成功 70% 时，连续 3 次全成功只有 0.7³＝34.3%（手算）；“发送”“风险信号”这类关键题要求 pass^3＝100%；线上按追踪的步骤定位，失败转成新评测题</span></li>
+<li><span class="code">04.20</span><b>花多少钱</b><span>方案 A：单次 0.06 美元、成功率 60%，每成一单 0.10 美元；便宜小模型 0.02 美元、成功率 15%，每成一单 0.133 美元，反而更贵。失败返工按 5 美元人力算，A 摊约 3.3 美元。预算设软硬两条线，到线交出已完成的部分</span></li>
+<li><span class="code">04.15</span><b>装成什么 harness</b><span>S1～S7 写成固定流程，批准、发送、上报写死在流程里；每条规则都是对“模型做不到什么”的假设，模型升级后要逐条重审</span></li>
+<li class="end"><span class="code">04.0</span><b>交出一页判断</b><span>这个任务哪几步让模型自由、哪几步写死 → 哪一步必须人批准 → 几次能做成 → 每成一单花多少 → 怎么证明没改坏</span></li>
+
+</ol>
+</div>
+
+<p class="foot">正文全文：<a target="_top" href="index.html#04/body">04_Agent开发.md</a>；面试题：<a target="_top" href="index.html#04/quiz">04_面试题.md</a>。依据：<a target="_top" href="index.html#04/body">第 4 章正文《04 Agent 开发》</a> v1（2026-12-03）及其中的本章一页纸、04.0 总览。上面的成功率、单价、token 数是正文里的假设或手算，用来说明机制，不是实测。</p>
+</div>
+</section>
+</main>
+</body>
+</html>
