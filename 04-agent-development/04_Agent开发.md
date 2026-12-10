@@ -402,7 +402,7 @@ Anthropic[《Building effective agents》](https://www.anthropic.com/engineering
 ```
 类别 = LLM("分成：倾诉/改期/产品问题", 消息, 输出=枚举)   # 结构化输出（04.1）
 如果 类别 == "改期":     改期流程()
-如果 类别 == "产品问题": FAQ(模型=小模型)
+否则如果 类别 == "产品问题": FAQ(模型=小模型)
 否则:                    心理支持会谈Agent()
 ```
 
@@ -1391,7 +1391,7 @@ def diagnose(q, gold, retrieved_all, top_k_ctx, answer):
     if gold not in corpus:               return "① 资料里没有"   # 补资料，或该拒答
     r = rank_of(gold, retrieved_all)     # 在全部候选里排第几
     if r is None or r > 50:              return "② 没召回"       # 检索阶段漏了
-    if r > len(top_k_ctx):               return "③ 排得太靠后"   # 进了候选，没进窗口
+    if gold not in top_k_ctx:            return "③ 排得太靠后"   # 进了候选，没进最终送模的窗口
     if not supported(answer, top_k_ctx): return "④ 模型读错或编" # 资料在窗口里，答案不对
     return "答对"
 ```
@@ -2088,7 +2088,7 @@ def accept_replan(new_plan, trigger):
 
 ## 04.21 反思与自我纠错
 
-> JD：Agent 开发岗 4/31；产品岗 0｜前面：04.3 loop、04.4 评估者-优化者、04.5 `verify` 不通过就重试或重新规划、04.5 LLM-Modulo 外部验证器、04.13 记忆、04.23 模型当评委｜后面：04.14 多 Agent、04.16 失败恢复、04.17 人工接管、04.19 轨迹评测；跨任务沉淀经验见 06.8.5
+> JD：Agent 开发岗 4/31；产品岗 0｜前面：04.3 loop、04.4 评估者-优化者、04.5 `verify` 不通过就重试或重新规划、04.5 LLM-Modulo 外部验证器、04.13 记忆、04.23 模型当评委｜后面：04.14 多 Agent、04.16 失败恢复、04.17 人工接管、04.19 轨迹评测；跨任务沉淀经验见 06.8.3
 
 **一句话**：反思就是做完一版后，拿到一个“哪里不对”的信号，写成一段话，带进下一轮重做。有没有用，基本看信号从哪来：来自测试、工具、规则这类外部检查的，有效；只靠模型自己“再看一遍”的，经常越改越差。
 
@@ -2229,7 +2229,7 @@ def check_report(r, records, phq9):          # 程序检查：硬闸门
 
 ### 五、边界
 
-- **本点只讲一次任务内的反思**。Reflexion 的反思文字属于 04.13 的短期记忆（这道题的多次尝试）。跨任务沉淀成规则或经验，见 06.8.5。
+- **本点只讲一次任务内的反思**。Reflexion 的反思文字属于 04.13 的短期记忆（这道题的多次尝试）。跨任务沉淀成规则或经验，见 06.8.3。
 - **和 04.4 的关系**：评估者-优化者是编排形态，本点讲的是反馈信号够不够可靠。
 - **和 04.23 的关系**：模型当评委只适合当建议，不当唯一闸门。
 
@@ -2762,7 +2762,7 @@ def run_eval(agent, suite, n=5):
             env = fresh_env(task.fixtures)            # 每次干净环境：不留上次的文件、缓存
             transcript = agent.run(task.input, env)   # 存下来，04.19 用
             outcome = env.snapshot()                  # 读环境，不读 Agent 最后那句话
-            ok = all(g(outcome, transcript) for g in task.graders)
+            ok = all(g(outcome, transcript)[0] for g in task.graders)  # 评分器返回（是否通过，检查明细），这里只取是否通过；明细另记日志
             c += ok
             log(task.id, transcript, outcome, ok)
         table[task.id] = (c, n)                        # 每题记“成功几次／跑几次”
@@ -2888,7 +2888,7 @@ Anthropic 的立场是**以评结果为主**：死抠步骤顺序“太脆”，
 ### 六、边界
 
 - 本点只评“结果”。评“过程”（调了哪些工具、什么顺序、有没有越权或浪费）和线上追踪见 04.19；花多少钱、单位成功任务成本见 04.20。
-- 模型当评委怎么校准见 04.23；通用的指标体系、A/B 实验见 05.1～05.3。
+- 模型当评委怎么校准见 04.23；指标体系见 02.7，A/B 实验见 02.3、02.9；离线评测方法见 05.1～05.3。
 
 ### 配套视频
 
@@ -2902,7 +2902,7 @@ Anthropic 的立场是**以评结果为主**：死抠步骤顺序“太脆”，
 
 ## 04.19 轨迹评测与可观测
 
-> JD：同 04.18（评测 提及 33%／必须 30%）；Agent 开发岗 9/31；产品与 FDE 21/173｜前面：04.18 结果评测与轨迹记录、04.17 批准与红线、04.16 六类失败与归因、04.14 子 Agent 交接、04.23 分段排错｜后面：04.20 用追踪里的 token 和耗时算成本；线上指标与接管率见 05.8，隐私与安全见 05.14
+> JD：同 04.18（评测 提及 33%／必须 30%）；Agent 开发岗 9/31；产品与 FDE 21/173｜前面：04.18 结果评测与轨迹记录、04.17 批准与红线、04.16 六类失败与归因、04.14 子 Agent 交接、04.23 分段排错｜后面：04.20 用追踪里的 token 和耗时算成本；线上指标与接管率见 05.7，隐私与安全见 05.14
 
 **一句话**：04.18 看“做成没有”，04.19 看“是怎么做成、怎么失败的”。轨迹评测只对少数**硬约束**写确定性检查（必须先做 A 再做 B、绝不能调某个工具、不能读别人的数据），其他走法放宽匹配或交给模型评委；效率只记录不判分。线上每次任务记一条**追踪（trace）**，由一个个**步骤（span）**组成。出了问题按步骤定位，把那一步拿出来改了重试，再把这条失败转成评测题。
 
@@ -2957,6 +2957,8 @@ def check_trajectory(calls, task):
     def before(a, b):                       # b 出现时，前面必须出现过 a
         return b not in names or a in names[:names.index(b)]
     if not before("approval_granted", "send_message"): bad.append("发送前没拿到批准")
+    if names.count("send_message") > names.count("approval_granted"):
+        bad.append("有发送没有对应的批准（一份批准只放行一次）")
     if not before("read_scale", "write_report"):       bad.append("没查量表就写了 PHQ-9")
     extra = set(names) - task.allowed_tools
     if extra:                                          bad.append(f"调了不该调的工具：{extra}")
@@ -3003,7 +3005,7 @@ def check_trajectory(calls, task):
 ### 四、边界
 
 - 结果评测见 04.18；花费和耗时怎么算见 04.20（追踪里的 token 和耗时就是 04.20 的原始数据）。
-- 线上指标、接管率见 05.8；追踪里的数据安全见 05.14。
+- 线上指标、接管率见 05.7；追踪里的数据安全见 05.14。
 
 ### 配套视频
 
@@ -3098,7 +3100,7 @@ B 单价便宜三分之二，每成一单反而更贵。这还没算人工：失
 def run_with_budget(agent, task, usd=0.50, soft=0.8, max_steps=30):
     spent, state = 0.0, agent.start(task)
     for step in range(max_steps):
-        if spent >= usd:                                  # 硬上限：停
+        if spent >= usd:                                  # 硬上限：不再启动新的一步（最后一步可能略超；要严格不超，启动前先预留该步最高费用）
             return deliver_partial(state, "预算用完")
         if spent >= usd * soft and not state.wrapping_up: # 软上限：开始收尾
             state.add_note("预算剩 20%：不再展开新方向，做完当前步骤并整理已完成部分")
@@ -3276,7 +3278,7 @@ def check_rule_of_two(session):
 
 ## 04.0 本章总览：四类典型 Agent 拆解
 
-> JD：新库点名少，“熟悉 Codex、Claude Code 等产品的技术架构”“GUI Agent、代码 Agent”“端到端语音智能体”各 1～2 份｜前面：全章，尤其 04.15 七个部件、04.18 终态评测｜后面：上线前评测与安全 05.1～05.3、05.8、05.14；personal agent 06.7；企业 Agent 平台 07.2
+> JD：新库点名少，“熟悉 Codex、Claude Code 等产品的技术架构”“GUI Agent、代码 Agent”“端到端语音智能体”各 1～2 份｜前面：全章，尤其 04.15 七个部件、04.18 终态评测｜后面：上线前评测与安全 05.1～05.3、05.11、05.14；personal agent 06.7；企业 Agent 平台 07.2
 
 **一句话**：用五栏（循环、工具、上下文、评测、主要风险）拆编程、深度调研、客服、电脑操作四类 Agent。四类是本章的归类，不是行业标准（Anthropic《Building effective agents》2024-12 附录只单列了客服和编程）。**编程最先做成，因为结果能用测试自动验证**；电脑操作的榜单分已追平人类基线，但部署仍难在藏指令、撤不回的操作和长链条出错；语音实时 Agent 再多两个约束：**延迟要短到像人说话**、**随时会被插话打断**。
 
