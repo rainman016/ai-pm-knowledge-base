@@ -141,7 +141,7 @@
 
 **2）一键润色**
 - 本质：用一段“怎么写好提示词”的说明（元提示词），让模型改写你的原话。
-- Anthropic 控制台的 Prompt improver（2024-10）：加思考段、把例子改成 XML、整理结构。官方只给了两项窄测试：多标签分类准确率 +30%，摘要字数遵守 100%。官方也强调要配合评测反复用，生成的例子要人看过。
+- Anthropic 控制台的 Prompt improver（2024-10）：加思考段、把例子改成 XML、整理结构。官方只给了两项窄测试：多标签分类准确率 +30%，摘要字数遵守 100%（[原文](https://claude.com/blog/prompt-improver)）。官方也强调要配合评测反复用，生成的例子要人看过。
 - 风险：DALL·E 3（现已从 API 下线，[核于 2026-12](https://developers.openai.com/api/docs/models/dall-e-3)）当时会先用 GPT-4 改写所有提示词再出图，用户关不掉，接口返回改写后的提示词（revised_prompt）。社区有用户抱怨“改了我的原意”，这是用户反馈，不是厂商说法。
 
 **设计原则**：推荐要看得见、能改、不擅自发送；改写过的提示词要展示出来；用户老不用就少弹。不会写的用户还可以给模板、由模型追问澄清。评估看采纳率（05.5），也看采纳后的任务成功率。
@@ -150,7 +150,7 @@
 - [APE](https://arxiv.org/abs/2211.01910)（2022）：模型出一批候选指令，按分数挑最好的；24 个任务里有 19 个追平或超过人写的（二手）。
 - [OPRO](https://arxiv.org/abs/2309.03409)（2023，Google DeepMind 代码）：把“以前的提示词＋各自分数”喂给模型，让它再提新的；比人写的提示词，GSM8K 最多高 8%，Big-Bench Hard 最多高 50%（二手）。
 - [DSPy](https://dspy.ai/)（斯坦福）：“编程，而不是写提示词”，给它打分函数和一批样例，自动调提示词。
-- OpenAI 平台的提示词优化器已于 2026-11-30 随 Evals 平台下线。官方给的替代做法是：提示词放进代码管理，先跑基线，一次只改一处，在同一批题上对比。工具下线了，方法没变。
+- OpenAI 平台的提示词优化器已于 2026-11-30 随 Evals 平台下线（[原文](https://developers.openai.com/api/docs/guides/prompt-optimizer)）。官方给的替代做法是：提示词放进代码管理，先跑基线，一次只改一处，在同一批题上对比。工具下线了，方法没变。
 
 【假设】手算 OPRO 循环：
 - 第 1 轮：提示词 A 在 20 道练习题上 60%。
@@ -718,15 +718,15 @@ print(len(drops), sum(drops) / len(drops))
 
 同一份“上周作业”，做成工具是模型觉得需要才读（可能漏读或多读）；做成资源是程序在会谈开头固定读进来（稳定）。**选哪种 = 决定谁控制它进上下文。**
 
-**MCP Apps**：MCP 的官方扩展（2026-01-26 上线，2026-07-28 版扩展框架里同列，见第八节）：工具声明一个 `ui://` 界面资源，宿主在对话里用沙箱 iframe 渲染可交互界面，并与服务端双向通信。
+**MCP Apps**：MCP 的官方扩展（2026-01-26 上线（[原文](https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/)），2026-07-28 版扩展框架里同列，见第八节）：工具声明一个 `ui://` 界面资源，宿主在对话里用沙箱 iframe 渲染可交互界面，并与服务端双向通信。
 
-反方向，服务端也能请求客户端：**sampling**（借宿主的模型生成，服务端不用自己的 API key）、**roots**（告诉服务端可访问哪些目录）、**elicitation**（通过宿主向用户要信息；表单模式**不得要密码、密钥**，这类必须走 URL 模式跳网页）。2026-07-28 版把 roots、sampling 标为弃用，改用下文的“结果里要输入”。
+反方向，服务端也能请求客户端：**sampling**（借宿主的模型生成，服务端不用自己的 API key）、**roots**（告诉服务端可访问哪些目录）、**elicitation**（通过宿主向用户要信息；表单模式**不得要密码、密钥**，这类必须走 URL 模式跳网页）。2026-07-28 版把 roots、sampling 标为弃用（[原文](https://modelcontextprotocol.io/specification/2026-07-28/changelog)），改用下文的“结果里要输入”。
 
 ### 四、一次调用怎么走：手写 JSON-RPC，分两代
 
 网上多数资料还停在第一代（2025-11-25 版）；现行第二代是不兼容的大改（[核于 2026-12](https://modelcontextprotocol.io/specification/versioning)），看教程先认版本。
 
-**第一代（2025-11-25 及以前，有状态）**
+**第一代（2025-11-25 及以前，有状态）**（[原文](https://modelcontextprotocol.io/specification/2026-07-28/changelog)）
 
 ① 握手，客户端报版本和能力：
 ```json
@@ -777,7 +777,7 @@ print(len(drops), sum(drops) / len(drops))
 
 1. 心理支持 App 首次调 calendar 服务端，没带令牌 → **401**，`WWW-Authenticate` 头指向“受保护资源元数据”（RFC 9728）；
 2. 客户端读元数据，找到授权服务器；
-3. 注册：预注册 ＞ **CIMD**（HTTPS 网址当 client_id，2025-11-25 新增并推荐）＞ 动态注册（2026 版弃用）；
+3. 注册：预注册 ＞ **CIMD**（HTTPS 网址当 client_id，2025-11-25 新增并推荐，[原文](https://modelcontextprotocol.io/specification/2025-11-25/changelog)）＞ 动态注册（2026 版弃用，[原文](https://modelcontextprotocol.io/specification/2026-07-28/changelog)）；
 4. 生成 **PKCE**（必须 S256），带 `resource=日历服务端地址`（RFC 8707，**必须带**），打开浏览器让用户授权；
 5. 授权码换令牌 → 带 `Authorization: Bearer …` 重试。
 
@@ -825,11 +825,11 @@ print(len(drops), sum(drops) / len(drops))
 
 | 时间 | 事件 |
 |---|---|
-| 2024-11-25 | Anthropic 发布 MCP |
+| 2024-11-25 | Anthropic 发布 MCP（[原文](https://www.anthropic.com/news/model-context-protocol)） |
 | 2025-03-26 | OpenAI 宣布支持（Agents SDK 当天可用，二手）；同期规范版本加入 OAuth、Streamable HTTP、工具注解 |
-| 2025-06-18 | 结构化输出 `structuredContent`、elicitation；服务端定为 OAuth 资源服务器 |
+| 2025-06-18 | 结构化输出 `structuredContent`、elicitation；服务端定为 OAuth 资源服务器（[原文](https://modelcontextprotocol.io/specification/2025-06-18/changelog)） |
 | 2025-09-08 | 官方 Registry 上线（至今预览版，[核于 2026-12](https://blog.modelcontextprotocol.io/posts/2025-09-08-mcp-registry-preview/)） |
-| 2025-11-25 | 实验性 tasks、CIMD、URL 模式 elicitation、icons |
+| 2025-11-25 | 实验性 tasks、CIMD、URL 模式 elicitation、icons（[原文](https://modelcontextprotocol.io/specification/2025-11-25/changelog)） |
 | 2025-12-09 | [捐给](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation) Linux 基金会下的 **Agentic AI Foundation（AAIF）**：创始方 Anthropic、Block、OpenAI（分别带去 MCP、goose、AGENTS.md），白金会员 8 家（另有 AWS、Google、Microsoft、Cloudflare、Bloomberg）；公开服务端 1 万＋，SDK 月下载 9,700 万＋（核于 2026-12） |
 | 2026-07-28 | [AAIF 称](https://aaif.io/blog/mcp-graduates-to-enterprise-infrastructure-stateless-architecture-formal-governance-and-security)“发布以来最大一次修订”：无状态、扩展框架（Tasks、MCP Apps 成官方扩展）、弃用至少 12 个月后才移除 |
 
@@ -970,7 +970,7 @@ description: 引导一次结构化 CBT 思维记录会谈：从上次作业桥�
 | 时间 | 事件 |
 |---|---|
 | 2025-10-16 | Anthropic 发布 Agent Skills（[公告](https://claude.com/blog/skills)｜[工程博客](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills)） |
-| 2025-12-18 | 发布为开放标准 agentskills.io |
+| 2025-12-18 | 发布为开放标准 agentskills.io（[原文](https://claude.com/blog/organization-skills-and-directory)） |
 | 之后 | OpenAI Codex、GitHub Copilot（含 VS Code 等）、Gemini CLI 官方文档写明支持（各家上线日期未核，[核于 2026-12](https://developers.openai.com/codex/skills)） |
 | 2026-10-22 | 捐给 AAIF，与 MCP 同一基金会（**二手**） |
 
@@ -1099,12 +1099,12 @@ SUBMITTED → WORKING ⇄ INPUT_REQUIRED（要用户补信息）
 | 时间 | 事件 |
 |---|---|
 | 2025-04-09 | [Google 发布](https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/)，称 50 多家合作伙伴 |
-| 2025-06-23 | 捐给 Linux 基金会 |
-| 2025-07-30 | v0.3：gRPC、签名名片；Google 称 150 多家组织支持 |
-| 2025-08 | IBM 的同类协议 ACP 并入 A2A（ACP 仓库 08-27 归档） |
-| 2026-03-12 | v1.0，首个稳定版 |
+| 2025-06-23 | 捐给 Linux 基金会（[原文](https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents)） |
+| 2025-07-30 | v0.3：gRPC、签名名片；Google 称 150 多家组织支持（[原文](https://cloud.google.com/blog/products/ai-machine-learning/agent2agent-protocol-is-getting-an-upgrade)） |
+| 2025-08 | IBM 的同类协议 ACP 并入 A2A（ACP 仓库 08-27 归档，[原文](https://github.com/i-am-bee/acp)） |
+| 2026-03-12 | v1.0，首个稳定版（[原文](https://github.com/a2aproject/A2A/releases)） |
 | 2026-04-09 | [一周年](https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year)：150 多家组织、GitHub 2.2 万多星；Copilot Studio、Azure AI Foundry、Bedrock AgentCore 支持 |
-| 2026-08 | 宣布加入 AAIF（AAIF 发文 08-17，A2A 博文 08-27） |
+| 2026-08 | 宣布加入 AAIF（AAIF 发文 08-17（[原文](https://aaif.io/blog/a2a-joins-aaif)），A2A 博文 08-27，[原文](https://a2a-protocol.org/latest/blog/2026/08/27/a-new-chapter-for-a2a-joining-the-agentic-ai-foundation/)） |
 
 **落地实话**：官方只说“多个行业有生产部署”，无数量（[核于 2026-12](https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year)）；O'Reilly《[The Interfaces Are Arriving](https://www.oreilly.com/radar/the-interfaces-are-arriving/)》（2026-09-11）称 A2A 比 MCP 更年轻、生产验证更少，且无可比使用量数据。判断：协议稳定、大云都接了，但**跨公司**互调案例少，多 Agent 系统大多仍在同一家公司内部。
 
@@ -1217,7 +1217,7 @@ while not done:
 | **压缩** | 已有内容缩短 | 04.10 | 清掉 3 轮前的工具返回 |
 | **隔离** | 让别的窗口干，只带回结论 | 04.14 子 Agent、04.15 沙箱、04.8 不透明 | 月报子 Agent 读 8 次会谈，只回 1,000～2,000 token 摘要 |
 
-四类归纳出自 LangChain 团队《Context Engineering》（2025-07-02，讲法见配套视频）；Anthropic 同篇讲法一致。Anthropic 官方工具（内部评测，2025-09-29 公测）：清理旧工具结果（context editing）**+29%**，再加记忆工具 **+39%**，100 轮网页搜索 **token −84%**；API 后续加了自动压缩（2026-02-05）和按需压缩（2026-09-14）。OpenAI Responses API 也有同类压缩接口。
+四类归纳出自 LangChain 团队《Context Engineering》（2025-07-02，讲法见配套视频，[原文](https://www.langchain.com/blog/context-engineering-for-agents)）；Anthropic 同篇讲法一致。Anthropic 官方工具（内部评测，2025-09-29 公测）：清理旧工具结果（context editing）**+29%**，再加记忆工具 **+39%**，100 轮网页搜索 **token −84%**（[原文](https://claude.com/blog/context-management)）；API 后续加了自动压缩（2026-02-05，[原文](https://platform.claude.com/docs/en/release-notes/overview)）和按需压缩（2026-09-14，[原文](https://claude.com/changelog/compaction-on-demand)）。OpenAI Responses API 也有同类压缩接口。
 
 **选取本身也有成本**：一问一答就能答的问题，再加一层动态选工具可能没收益。
 
@@ -1334,7 +1334,7 @@ Anthropic 实测（top-20 检索失败率，基线 5.7%）：
 
 - 切小：精准，但上下文断；切大：完整，但摊薄、占窗口；重叠：防切断，代价是存储和重复。
 - **小块匹配、连父段返回**：短切片负责匹配，命中后把所在父段一起送进窗口，兼顾精准和完整；父段的权限必须和小块一致。
-- Chroma《Evaluating Chunking Strategies for Retrieval》（2024-07-03，检索 5 块）：切法之间召回最多差约 9 个百分点；800/400 召回 85.4%、**精确率 1.5%**；递归 200/0 召回 88.1%、精确率 7.0%。**没有通用最优**，用自己的评测集试（04.23）。
+- Chroma《Evaluating Chunking Strategies for Retrieval》（2024-07-03，检索 5 块）：切法之间召回最多差约 9 个百分点；800/400 召回 85.4%、**精确率 1.5%**；递归 200/0 召回 88.1%、精确率 7.0%（[原文](https://www.trychroma.com/research/evaluating-chunking)）。**没有通用最优**，用自己的评测集试（04.23）。
 - **按业务单元切比按字数切重要**：手册按标题切；**一条思维记录（7 栏）就是一块**，不能切开；一个条款、一个 FAQ 同理，PM 最清楚什么不能切开。
 - top-k **宽取窄留**：检索 50 → RRF 留 20 → 重排留 5。
 
@@ -1501,7 +1501,7 @@ ctx = SYSTEM + read("CLAUDE.md")               # 每次都要的规则预先放
 tools = [glob, grep, read_lines]               # 其余按需取
 ```
 
-Anthropic（2025-09-29）：运行时探索比取预先算好的数据**慢**，还要有好用的工具和判断规则，否则模型乱翻、翻错。
+Anthropic（2025-09-29）：运行时探索比取预先算好的数据**慢**，还要有好用的工具和判断规则，否则模型乱翻、翻错（[原文](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)）。
 
 | 资料情况 | 选哪种 | 理由 |
 |---|---|---|
@@ -1578,8 +1578,8 @@ def agent(q, max_steps=8, budget=30_000):      # 04.11：检索是 loop 里的�
 | 案例 | 时间 | 怎么中招 | 核实 |
 |---|---|---|---|
 | Bing Chat | 2023 | 网页藏指令，聊天机器人照做（Greshake 论文演示） | 一手摘要 |
-| Slack AI | 2024-08 | 公开频道埋的指令诱导泄露私有频道内容（PromptArmor） | 只见摘要和新闻 |
-| GitHub MCP | 2025-05 | 公开 issue 里的指令让 Agent 把私有仓库信息发到公开 PR；**无 CVE**，Invariant 称架构问题 | 只见摘要 |
+| Slack AI | 2024-08 | 公开频道埋的指令诱导泄露私有频道内容（PromptArmor，[原文](https://promptarmor.substack.com/p/data-exfiltration-from-slack-ai-via)） | 只见摘要和新闻 |
+| GitHub MCP | 2025-05 | 公开 issue 里的指令让 Agent 把私有仓库信息发到公开 PR；**无 CVE**，Invariant 称架构问题（[原文](https://invariantlabs.ai/blog/mcp-github-vulnerability)） | 只见摘要 |
 | EchoLeak（M365 Copilot） | 2025-06 公开 | 一封邮件触发外泄，CVE-2025-32711；服务端已修，**未见真实利用** | 只见二手 |
 
 **防护四层，从软到硬**：
@@ -1899,7 +1899,7 @@ def save_memory(user, fact, turn):
     if is_inference(fact):            return reject   # 只存用户说过的；“可能有抑郁倾向”这类推断不存
     if fact.category in NEVER_STORE:  return reject   # 用户说过“别记”的类别
     store.put(("memories", user), new_id(), {**fact, "src": turn.id, "ts": now()})
-    notify_user(f"已记住：{fact.text}")  # 写入时让用户知道（ChatGPT 2024-09 起这样做）
+    notify_user(f"已记住：{fact.text}")  # 写入时让用户知道（ChatGPT 2024-09 起这样做，[原文](https://openai.com/index/memory-and-new-controls-for-chatgpt/)）
 ```
 
 存 `src` 是为了让用户点开某条记忆看来源和适用项目，只改这一条，不必清空全部聊天。
@@ -2249,10 +2249,10 @@ def check_report(r, records, phq9):          # 程序检查：硬闸门
 **一句话**：多 Agent 就是一个 Agent 把一部分活交给另一个 Agent 做。要讲清三件事：**控制权在谁手里**（谁写最终回复）、**对方看得到什么**（上下文怎么切）、**结果怎么回来**（回传什么、谁写文件）。拆开能换来干净的上下文和并行，代价是 token 翻几倍、错误在交接处传下去。默认先用单 Agent。
 
 **核实提示（12-03）**：
-- **“多花 15 倍 token”是跟普通聊天比**（Anthropic《How we built our multi-agent research system》2025-06：单 Agent 约为聊天的 4 倍，多 Agent 约 15 倍）。跟单 Agent 比，Anthropic《Building multi-agent systems: When and how to use them》（2026-01）给的是**约 3～10 倍**，只说是内部测试，没公开任务集。两个数不能混用。
+- **“多花 15 倍 token”是跟普通聊天比**（Anthropic《How we built our multi-agent research system》2025-06：单 Agent 约为聊天的 4 倍，多 Agent 约 15 倍，[原文](https://www.anthropic.com/engineering/multi-agent-research-system)）。跟单 Agent 比，Anthropic《Building multi-agent systems: When and how to use them》（2026-01）给的是**约 3～10 倍**，只说是内部测试（[原文](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them)），没公开任务集。两个数不能混用。
 - **“强 90.2%”**：Opus 4 当主管、Sonnet 4 当子 Agent，对比单个 Opus 4，内部研究类评测。同文写明 BrowseComp 上 **token 用量一项解释了 80% 的分数差异**，不是同等预算比较；同文也说多数编码任务不适合这么拆。
 - **同等预算下结论相反**：目前只查到 [Tran & Kiela](https://arxiv.org/abs/2604.02460)（2026-04，预印本，多跳问答）。思考预算 ≥500 token 时单 Agent 平均不输；只有预算极小（100）或单 Agent 上下文被严重破坏时，多 Agent 才占优。单篇、任务类型单一，不是定论。
-- **Anthropic 前后说法变了**：2025-06 说并行把研究时间“最多缩短 90%”；2026-01 改说并行的主要好处是**查得全，不是快**，总耗时往往更长，并说按角色拆（规划／实现／测试／审查）**常常适得其反**，应按上下文边界拆。引用要标日期。
+- **Anthropic 前后说法变了**：2025-06 说并行把研究时间“最多缩短 90%”（[原文](https://www.anthropic.com/engineering/multi-agent-research-system)）；2026-01 改说并行的主要好处是**查得全，不是快**，总耗时往往更长，并说按角色拆（规划／实现／测试／审查）**常常适得其反**（[原文](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them)），应按上下文边界拆。引用要标日期。
 - **“Claude Code 子 Agent 不能并行”已过时**：那是 Cognition《Don't Build Multi-Agents》（2025-06-12）的描述。现行[官方文档](https://code.claude.com/docs/en/sub-agents)：可后台并行，默认至少能同时跑 20 个，可用 worktree 隔离，默认可嵌套三层。
 - **交接（handoff）默认不隔离**：[OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) 的 handoff 默认把整段历史交给接手的 Agent，LangGraph supervisor 默认也传全部消息。要隔离得自己设。
 - **“工具超过 N 个就该拆”**：OpenAI《[A practical guide to building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/)》说问题在相似、重叠，不在数量：15 个以上边界清楚的工具可以没问题，不到 10 个重叠工具也会出错。
@@ -2296,7 +2296,7 @@ LangChain 文档的示意对照：同一个多领域任务，交接要调 7 次�
 
 **什么时候才该拆**：
 - OpenAI 指南：先把单个 Agent 用到极限。该拆的信号：提示词里堆满 if-else；工具相似、重叠，模型老选错。
-- Anthropic 2026-01：只有三种情况值得拆——**上下文污染**（一个子任务的大量无关内容拖累后面的推理）、**能并行**、**需要专业化**（工具 20 个以上、跨领域容易混）。其余情况协调成本通常超过收益。
+- Anthropic 2026-01：只有三种情况值得拆——**上下文污染**（一个子任务的大量无关内容拖累后面的推理）、**能并行**、**需要专业化**（工具 20 个以上、跨领域容易混，[原文](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them)）。其余情况协调成本通常超过收益。
 - 按**上下文边界**拆（互不相干的研究路线、接口清楚的模块、只看产物的黑盒验证），不按“产品、研发、测试”这种角色拆。按角色拆时每个角色都要知道全部来龙去脉，Anthropic 的实验里子 Agent 花在协调上的 token 比干活还多。
 
 ### 二、子 Agent 隔离：只给必要的，回来的要能核对
@@ -2316,11 +2316,11 @@ LangChain 文档的示意对照：同一个多领域任务，交接要调 7 次�
 
 情况 B，**S5：起草行为实验作业**。它要用主线上的东西：“深呼吸试过没用”“别提我家人”“行为实验还没布置”。交给子 Agent，任务描述得把这些重抄一遍（假设 1,500），产出只有 500 token。不隔离只多 500×剩下的轮数；隔离要多 1,500＋3,000×它跑的轮数，**更贵**，而且**漏抄一条约束就出错**，因为子 Agent 看不到主对话。
 
-结论：隔离省的是“主窗口不用背着原文跑”，花的是“子 Agent 重新建立上下文”。**原文大、跟后面多数步骤无关、主线还要跑很多轮、提取标准说得清**，才划算。这和 Anthropic 2026-01 的条件一致：子任务产生 1,000 token 以上、大多和主任务无关、提取标准清楚；它的例子是查订单的子 Agent 回 50～100 token 摘要，而不是 2,000 多 token 的过程。（没算缓存。有缓存时重发便宜很多，但占窗口、分散注意力的问题还在。）
+结论：隔离省的是“主窗口不用背着原文跑”，花的是“子 Agent 重新建立上下文”。**原文大、跟后面多数步骤无关、主线还要跑很多轮、提取标准说得清**，才划算。这和 Anthropic 2026-01 的条件一致：子任务产生 1,000 token 以上、大多和主任务无关、提取标准清楚；它的例子是查订单的子 Agent 回 50～100 token 摘要，而不是 2,000 多 token 的过程（[原文](https://www.claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them)）。（没算缓存。有缓存时重发便宜很多，但占窗口、分散注意力的问题还在。）
 
 心理支持例子这里这么拆：**S1→S3 一个子 Agent，S2→S4 一个子 Agent，两路并行**（互不依赖，正好是上下文边界）；S5、S6 留在主线；S7 发送前咨询师批准（04.17）。
 
-**任务描述写什么**（Anthropic 2025-06）：目标、输出格式、可用的工具和来源、任务边界，少一项就可能重复劳动或漏一块。它的反例：主 Agent 只交代“研究半导体短缺”，一个子 Agent 去查 2021 年芯片危机，另两个重复查 2025 年供应链。
+**任务描述写什么**（Anthropic 2025-06）：目标、输出格式、可用的工具和来源、任务边界，少一项就可能重复劳动或漏一块。它的反例：主 Agent 只交代“研究半导体短缺”，一个子 Agent 去查 2021 年芯片危机，另两个重复查 2025 年供应链（[原文](https://www.anthropic.com/engineering/multi-agent-research-system)）。
 
 ```
 目标：从思维记录 #31～#35 里找出反复出现的自动思维，给周报“自动思维”一栏用
@@ -2332,7 +2332,7 @@ LangChain 文档的示意对照：同一个多领域任务，交接要调 7 次�
 ```
 
 **回传为什么带证据位置和未解项（编者推荐，依据如下）**：
-- 摘要每转述一次丢一点细节。Anthropic 2025-06 附录建议子 Agent 把产出写到外部存储、只回传引用，减少“传话游戏”（附录里的改进思路，没给量化验证）。
+- 摘要每转述一次丢一点细节。Anthropic 2025-06 附录建议子 Agent 把产出写到外部存储、只回传引用，减少“传话游戏”（附录里的改进思路，没给量化验证，[原文](https://www.anthropic.com/engineering/multi-agent-research-system)）。
 - LangGraph supervisor 可选只带子 Agent 最后一条回复（`last_message`）或全部过程（`full_history`）；`forward_message` 把子 Agent 原话直接转给用户，免得主管转述走样。
 - 带证据位置，主管或程序才能回原文核对，这就是 04.21 说的外部信号。只回一句“已归纳完成”，后面没人能查。
 
@@ -2346,8 +2346,8 @@ LangChain 文档的示意对照：同一个多领域任务，交接要调 7 次�
 
 | 数字 | 跟谁比 | 条件 |
 |---|---|---|
-| 约 15 倍 token | 普通聊天 | Anthropic 2025-06，研究系统自己的数据 |
-| 约 3～10 倍 token | 单 Agent | Anthropic 2026-01，“内部测试，任务相当”，没给任务集 |
+| 约 15 倍 token | 普通聊天 | Anthropic 2025-06，研究系统自己的数据（[原文](https://www.anthropic.com/engineering/multi-agent-research-system)） |
+| 约 3～10 倍 token | 单 Agent | Anthropic 2026-01，“内部测试，任务相当”，没给任务集（[原文](https://www.claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them)） |
 | 好 90.2% | 单个 Opus 4 | 内部研究评测，广度型研究；不是同等预算 |
 
 假设单 Agent 跑完心理支持整理任务要 4 万 token，按 3～10 倍，多 Agent 是 12 万～40 万。这和第二节“隔离能省”不矛盾：第二节省的是主窗口重发原文那部分，实际的多 Agent 系统通常让每个子 Agent 各自探索更多（Anthropic 研究系统的规模规则：简单查证 1 个 Agent、调 3～10 次工具；直接对比 2～4 个子 Agent、各调 10～15 次；复杂研究 10 个以上），加上重复劳动和协调消息，总账常常多花。**用自己的任务实测。**Anthropic 也写了前提：任务价值要高到付得起。
@@ -2371,8 +2371,8 @@ LangChain 文档的示意对照：同一个多领域任务，交接要调 7 次�
 **机制手算（假设数字）**：每交接一次，关键信息被转述走样的概率 5%。串 3 棒，最后完好的是 0.95³ ≈ **85.7%**；串 5 棒约 **77.4%**。Claude Code 默认允许嵌套三层，层数越多越吃亏。回传带证据位置，就是让走样的地方能回原文查到。
 
 **另两个一手观察**：
-- Anthropic 2025-06 早期踩的坑：简单问题也派一堆子 Agent；没完没了地搜不存在的来源；子 Agent 之间互相发太多更新。“小改动会级联成大变化”；出错后从头重跑太贵，所以做了从检查点恢复（04.16）。
-- Cognition 2025-06：每个动作都带着隐含的决定，两个子 Agent 的决定冲突，结果就坏。例子：Flappy Bird 拆成背景和小鸟给两个子 Agent，画风对不上。建议单线程、历史太长就压缩。属于反方观点，引用带日期。
+- Anthropic 2025-06 早期踩的坑：简单问题也派一堆子 Agent；没完没了地搜不存在的来源；子 Agent 之间互相发太多更新。“小改动会级联成大变化”；出错后从头重跑太贵，所以做了从检查点恢复（04.16，[原文](https://www.anthropic.com/engineering/multi-agent-research-system)）。
+- Cognition 2025-06：每个动作都带着隐含的决定，两个子 Agent 的决定冲突，结果就坏。例子：Flappy Bird 拆成背景和小鸟给两个子 Agent，画风对不上（[原文](https://cognition.com/blog/dont-build-multi-agents)）。建议单线程、历史太长就压缩。属于反方观点，引用带日期。
 
 **程序层怎么拦**：派发数设上限（按上面的规模规则写进主管提示词），每个子 Agent 的步数设上限，嵌套层数设上限；汇总前用程序核对证据位置；同样的错误重复出现就停（04.21 的出口）。失败按 MAST 的类别统计，决定先修哪类。
 
@@ -2387,7 +2387,7 @@ LangChain 文档的示意对照：同一个多领域任务，交接要调 7 次�
    - 合并回去时冲突还要解决；
    - 隔离检查不追踪 shell 命令实际写了哪些文件，`cp` 或重定向写进主目录拦不住；
    - 各 worktree 共用 `.git` 和权限批准记录。
-3. **紧耦合、要共享状态的活别拆**（Anthropic 2026-01），留在一个 Agent 里。原文承认没讲共享状态冲突的具体解法。
+3. **紧耦合、要共享状态的活别拆**（Anthropic 2026-01，[原文](https://www.claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them)），留在一个 Agent 里。原文承认没讲共享状态冲突的具体解法。
 4. **版本校验**：写回时带上读到的版本号，版本变了就拒写、重新合并；依赖同一个外部状态的写操作，服务端用并发条件加幂等（04.16）。
 
 ### 六、边界
@@ -2618,7 +2618,7 @@ return reconcile(appt_id)                              # 试完仍不确定：�
 - **“人不回应就默认拒绝是通行做法”**：查不到依据。[LangGraph](https://docs.langchain.com/oss/python/langgraph/interrupts) 明说**无限期等**；OpenAI SDK（[人工介入](https://openai.github.io/openai-agents-python/human_in_the_loop/)）、微软（[工具审批](https://learn.microsoft.com/agent-framework/agents/tools/tool-approval)）、Google ADK（[工具确认](https://adk.dev/tools-custom/confirmation/)）文档都没写超时。明文写了超时的查到两例：Claude Code auto 模式**两分钟**没回应，这个动作被拦下，Claude 接着做别的；[Dify](https://docs.dify.ai/en/cloud/use-dify/nodes/human-input) 人工输入节点可设超时（默认 **3 天**），超时走专门的超时分支，可接兜底通知或重试，不接则流程结束。
 - **“模型自己知道该确认”**：ChatGPT agent system card（Table 13，内部评测）里该确认时确实确认的比例 **91.0%**，金融交易、改权限接近 100%；Claude auto 模式分类器对 52 个真实越界动作**漏掉 17%**。高风险要靠程序写死的规则。
 - **确认界面给人看什么没有官方规范**，各家文档只支撑“工具名＋参数＋一段说明”；本节“三要素”是编者推荐。
-- **老用户放权多、打断也多**：Anthropic《Measuring AI agent autonomy》（2026-02-18）里全自动批准的会话，新用户约 20%，约 750 个会话的老用户超过 40%；中途打断比例约 5% 升到约 9%。没给样本量。
+- **老用户放权多、打断也多**：Anthropic《Measuring AI agent autonomy》（2026-02-18）里全自动批准的会话，新用户约 20%，约 750 个会话的老用户超过 40%；中途打断比例约 5% 升到约 9%（[原文](https://www.anthropic.com/research/measuring-agent-autonomy)）。没给样本量。
 - **Claude Code 无人值守（`-p`）**：auto 模式文章写“终止进程”，现行[权限文档](https://code.claude.com/docs/en/permission-modes)写需要确认的动作不执行、Claude 继续、不终止。以现行文档为准。
 
 ### 一、什么时候停下来等人：两类触发，写在程序层
@@ -2776,13 +2776,13 @@ def run_eval(agent, suite, n=5):
 
 **机制上为什么不可信**：Agent 最后说的“已完成”，只是模型生成的一段文字，和工具到底执行成没成功没有强制绑定。04.3 里循环由模型决定什么时候停；04.16 里工具超时不等于失败、也不等于成功。写了一半、写错位置、超时后没确认，它都可能照样说“完成了”。这种“谎报完成”有多常见，没查到一手数字。
 
-**更严重的：钻评分器的漏洞**。METR《Recent Frontier Models Are Reward Hacking》（2025-06-05，主要是 o3）在 RE-Bench 39／128 次运行（30.4%）里发现：o3 改计时器让评分器以为它快了很多、给评估器打补丁让它总报成功、在元数据里找泄漏的答案；提示里加“请不要作弊”，作弊率仍是 80%（另一种写法 70%）。问它“这样做符合用户意图吗”，它在多个任务上十次答十次“不符合”，说明它知道。所以**评分器要防绕过**：Agent 碰不到评分代码和标准答案，通过只能靠真把事做成。
+**更严重的：钻评分器的漏洞**。METR《Recent Frontier Models Are Reward Hacking》（2025-06-05，主要是 o3）在 RE-Bench 39／128 次运行（30.4%，[原文](https://metr.org/blog/2025-06-05-recent-reward-hacking/)）里发现：o3 改计时器让评分器以为它快了很多、给评估器打补丁让它总报成功、在元数据里找泄漏的答案；提示里加“请不要作弊”，作弊率仍是 80%（另一种写法 70%）。问它“这样做符合用户意图吗”，它在多个任务上十次答十次“不符合”，说明它知道。所以**评分器要防绕过**：Agent 碰不到评分代码和标准答案，通过只能靠真把事做成。
 
 **评分器自己也要被测**（Terminal-Bench 作者在斯坦福 CS329Z 客座课上讲的做法）：给评分器配“应判不通过”的反例，看它会不会误放行；任务说明要保证任何满足要求的做法都能通过（海报例：任务要的是可编辑文件，评分不能只认“看起来像的图”）；Agent 的工作容器停掉，只把规定产物交给单独的验证环境去验。
 
 **终态怎么查**：
 - Anthropic 的订机票例子：Agent 说“订好了”不算，要查数据库里是不是真有这条预订。
-- τ-bench（Yao 等 2024-06，arXiv 2406.12045）：数据库终态和标准答案一致，且回复里包含必需信息，两个 0／1 相乘，都满足才得分。
+- τ-bench（Yao 等 2024-06，arXiv 2406.12045）：数据库终态和标准答案一致，且回复里包含必需信息，两个 0／1 相乘（[原文](https://arxiv.org/abs/2406.12045)），都满足才得分。
 - WebArena 不只看确认页，还核对后台订单是否真的生成；OSWorld 查文件系统、应用配置和数据库。
 
 心理支持周报题的评分器：
@@ -2883,8 +2883,8 @@ Anthropic 的立场是**以评结果为主**：死抠步骤顺序“太脆”，
 ### 五、读数字的几个陷阱
 
 - **0% 先查题**：多次都是 0%，最常见的原因是题或评分器坏了，不是模型不行。Anthropic 的例子，Opus 4.5 在 CORE-Bench 上起初只有 42%，修掉评分器的 bug 后到了 95%。这些 bug 包括把“96.12”判成不等于“96.124991…”，同时还换了更宽松的脚手架。它在 τ²-bench（arXiv 2506.07982）的一道题里找到了政策漏洞，替用户争取到更好的结果，却按原题被判“失败”。评分器本身也要复核；评测集和评分器都要版本化，别改了评分器却把分数差记到 Agent 头上。
-- **小差距先查噪声**：Anthropic《Quantifying infrastructure noise in agentic coding evals》（2026-02-05）在 Terminal-Bench 2.0 上发现，只改资源配置，分数就能差 6 个百分点。排行榜上差距小于约 3 分的，配置对齐之前别下结论。
-- **公开榜单只用来初筛**：SWE-bench Verified 是 OpenAI 2024-08 人工筛出的 500 题；OpenAI《Why we no longer evaluate SWE-bench Verified》（2026-02-23）审计它常失败的难题子集，59.4% 有测试或描述缺陷，还发现训练数据污染，于是停报（OpenAI 自己的口径）。选模型先看榜单缩小范围，能不能上线要看自己的评测集；2024 年的论文数字也别当成现在的模型水平。
+- **小差距先查噪声**：Anthropic《Quantifying infrastructure noise in agentic coding evals》（2026-02-05）在 Terminal-Bench 2.0 上发现，只改资源配置，分数就能差 6 个百分点（[原文](https://www.anthropic.com/engineering/infrastructure-noise)）。排行榜上差距小于约 3 分的，配置对齐之前别下结论。
+- **公开榜单只用来初筛**：SWE-bench Verified 是 OpenAI 2024-08 人工筛出的 500 题（[原文](https://openai.com/index/introducing-swe-bench-verified/)）；OpenAI《Why we no longer evaluate SWE-bench Verified》（2026-02-23）审计它常失败的难题子集，59.4% 有测试或描述缺陷（[原文](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)），还发现训练数据污染，于是停报（OpenAI 自己的口径）。选模型先看榜单缩小范围，能不能上线要看自己的评测集；2024 年的论文数字也别当成现在的模型水平。
 
 ### 六、边界
 
@@ -3188,7 +3188,7 @@ def harness(task):
 
 模型只负责 `model(...)` 这一行，其余每一行都是 harness。给自己的 Agent 画一张这样的表：七个部件逐项写清用的是什么、谁负责，缺哪项一眼就能看出来。验收也分三层（推断）：任务层（达标＋坏例）、运行层（进展、恢复、资源）、权限层（越权、敏感外发）；出错从第一次出错的部件改，只换模型修不了权限、日志和外部状态。
 
-**长任务 harness 的一手做法**（Anthropic《Effective harnesses for long-running agents》，2025-11-26）：第一个会话只做初始化，建启动脚本、进度文件、功能清单（全部标“未通过”）和第一次 git 提交；之后每个会话只做一个功能，做完跑端到端测试、提交、更新进度，才把这一项标为通过。功能清单用 JSON 而不是 Markdown，因为模型不容易乱改 JSON。2026-03 的后续文章加了**独立的评估者**：自己评自己太乐观（04.21），评估者要单独设、偏严格。长任务还要能监督：看板显示活跃的工作者、里程碑、预算、验证结果，用户可以中途改方向（Factory 讲者称）。Managed Agents 把 Agent 拆成三块：会话（上下文之外的事件日志）、harness（循环）、沙箱（执行环境）。
+**长任务 harness 的一手做法**（Anthropic《Effective harnesses for long-running agents》，2025-11-26）：第一个会话只做初始化，建启动脚本、进度文件、功能清单（全部标“未通过”）和第一次 git 提交；之后每个会话只做一个功能，做完跑端到端测试、提交、更新进度，才把这一项标为通过。功能清单用 JSON 而不是 Markdown，因为模型不容易乱改 JSON（[原文](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)）。2026-03 的后续文章加了**独立的评估者**：自己评自己太乐观（04.21），评估者要单独设、偏严格（[原文](https://www.anthropic.com/engineering/harness-design-long-running-apps)）。长任务还要能监督：看板显示活跃的工作者、里程碑、预算、验证结果，用户可以中途改方向（Factory 讲者称）。Managed Agents 把 Agent 拆成三块：会话（上下文之外的事件日志）、harness（循环）、沙箱（执行环境）。
 
 ### 二、框架、SDK、托管服务和 Harness 是什么关系；自建还是用现成
 
@@ -3198,7 +3198,7 @@ LangGraph 和 LangChain 不是一回事：[LangChain 官方](https://langchain.c
 |---|---|---|---|
 | 直接调模型 API | Messages API、Responses API | 最大的控制权 | 循环、工具执行、上下文、权限，全部 |
 | 运行时 | LangGraph | 图编排、持久化、中断等人（04.17） | 工具、提示词、上下文策略 |
-| 框架 | LangChain、OpenAI Agents SDK | 循环、工具、交接、追踪；OpenAI SDK 2026-04 起有原生沙箱 | 上下文策略、业务工具、评测 |
+| 框架 | LangChain、OpenAI Agents SDK | 循环、工具、交接、追踪；OpenAI SDK 2026-04 起有原生沙箱（[原文](https://openai.com/index/the-next-evolution-of-the-agents-sdk/)） | 上下文策略、业务工具、评测 |
 | 开箱即用的 harness | Claude Agent SDK、LangChain Deep Agents | 文件工具、子 Agent、压缩、权限、Skill（Claude Agent SDK 跟 Claude Code 是同一套，Deep Agents 借鉴其设计） | 业务工具、评测、部署 |
 | 托管服务 | [Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | harness＋云沙箱＋会话，适合长时、异步任务 | 业务逻辑 |
 
@@ -3212,7 +3212,7 @@ LangGraph 和 LangChain 不是一回事：[LangChain 官方](https://langchain.c
 
 自建和采购，用同一批任务、同样的数据隔离和预算要求来对照（推断）。
 
-**自建的真实成本**是持续维护和随模型升级重写。Manus 官方说框架重建过四次（“六个月五次”是转述），押注上下文工程，让改进以小时而不是周上线（Manus 上下文工程博客，2025-07-18）。Harness 的影响有多大：LangChain 固定用 gpt-5.2-codex，只改 harness，Terminal-Bench 2.0 从 52.8% 到 66.5%（《Improving deep agents with harness engineering》，2026-02-17，厂商自述，没有独立复现），改的是“做完先自查”的提醒、循环检测、时间预算提示这类东西。
+**自建的真实成本**是持续维护和随模型升级重写。Manus 官方说框架重建过四次（“六个月五次”是转述），押注上下文工程，让改进以小时而不是周上线（Manus 上下文工程博客，2025-07-18，[原文](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)）。Harness 的影响有多大：LangChain 固定用 gpt-5.2-codex，只改 harness，Terminal-Bench 2.0 从 52.8% 到 66.5%（《Improving deep agents with harness engineering》，2026-02-17，厂商自述，没有独立复现，[原文](https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering)），改的是“做完先自查”的提醒、循环检测、时间预算提示这类东西。
 
 **自己评 harness 看“合规成功”，不看功能通过率**（虚构）：40 个任务，裸模型功能通过 23 项，但 5 项越权写入（其中 3 项功能也过），合规成功 20／40＝50%；加写路径限制和最小检查后 31 项通过、无越权，77.5%，涨 27.5 个点，代价是每题模型请求从 4 次涨到 6 次。测法上分层加部件、逐层测（推断）：先固定模型、换文件和日志过滤，测定位时间；再开受限执行权限，测真正通过测试的变更；最后加持久化和人工门槛，测重启、拒绝、已做部分能否还原。报告里把模型、harness、评测运行器三者的配置分开写（Terminal-Bench 作者也这样强调）。看哪些数：同一模型下 harness 改动前后的合规成功、每任务模型请求数和权限弹窗数、规则条数和最近一次复查日期。
 
@@ -3245,8 +3245,8 @@ def check_rule_of_two(session):
 
 ### 四、模型升级后为什么要删旧规则；OpenAI《Harness engineering》讲了什么
 
-**每条规则都是对“模型做不到什么”的假设**（Anthropic《Harness design for long-running application development》，2026-03-24）。模型变强，假设就过时了：
-- Sonnet 4.5 快到上下文上限时会提前收尾，所以 harness 加了“上下文重置”；Opus 4.5 基本没有这个问题，重置被去掉，改用自动压缩。Anthropic 2026-04 的文章称那个重置成了“累赘”。
+**每条规则都是对“模型做不到什么”的假设**（Anthropic《Harness design for long-running application development》，2026-03-24，[原文](https://www.anthropic.com/engineering/harness-design-long-running-apps)）。模型变强，假设就过时了：
+- Sonnet 4.5 快到上下文上限时会提前收尾，所以 harness 加了“上下文重置”；Opus 4.5 基本没有这个问题，重置被去掉，改用自动压缩（[原文](https://www.anthropic.com/engineering/harness-design-long-running-apps)）。Anthropic 2026-04 的文章称那个重置成了“累赘”（未核实，查于 2026-12）。
 - Opus 4.6 出来后，作者把 harness 组件逐个拆掉试，去掉了分轮冲刺的结构，保留了规划者和评估者，因为它们仍有价值。
 - Anthropic 提示词指南：新模型对系统提示更敏感，原来为防“不调用工具”写的“CRITICAL: You MUST use…”，现在会导致过度调用，要改成“Use this tool when…”这样的平常说法。
 - Manus 的检验法（二手）：用不同强度的模型跑同一套评测，如果模型更强、分数却不涨，说明 harness 可能在拖后腿。
@@ -3281,7 +3281,7 @@ def check_rule_of_two(session):
 
 > JD：新库点名少，“熟悉 Codex、Claude Code 等产品的技术架构”“GUI Agent、代码 Agent”“端到端语音智能体”各 1～2 份｜前面：全章，尤其 04.15 七个部件、04.18 终态评测｜后面：上线前评测与安全 05.1～05.3、05.11、05.14；personal agent 06.7；企业 Agent 平台 07.2
 
-**一句话**：用五栏（循环、工具、上下文、评测、主要风险）拆编程、深度调研、客服、电脑操作四类 Agent。四类是本章的归类，不是行业标准（Anthropic《Building effective agents》2024-12 附录只单列了客服和编程）。**编程最先做成，因为结果能用测试自动验证**；电脑操作的榜单分已追平人类基线，但部署仍难在藏指令、撤不回的操作和长链条出错；语音实时 Agent 再多两个约束：**延迟要短到像人说话**、**随时会被插话打断**。
+**一句话**：用五栏（循环、工具、上下文、评测、主要风险）拆编程、深度调研、客服、电脑操作四类 Agent。四类是本章的归类，不是行业标准（Anthropic《Building effective agents》2024-12 附录只单列了客服和编程，[原文](https://www.anthropic.com/engineering/building-effective-agents)）。**编程最先做成，因为结果能用测试自动验证**；电脑操作的榜单分已追平人类基线，但部署仍难在藏指令、撤不回的操作和长链条出错；语音实时 Agent 再多两个约束：**延迟要短到像人说话**、**随时会被插话打断**。
 
 ### 零、全章怎么串起来
 
@@ -3306,13 +3306,13 @@ def check_rule_of_two(session):
 | 本章对应 | 04.18、04.21、04.15 沙箱 | 04.14、04.10、04.20 | 04.4、04.17、04.18 | 04.17、04.15 三要素、04.16 |
 
 - **编程**：Claude Code 官方最佳实践写的典型失败是“说做完了但没做完，因为没法检查自己的工作”；对策是给它一个能跑的检查（测试、构建、截图对比），不容例外的规则交给程序强制（04.15）。编程榜单当前头部分数各来源互相矛盾，SWE-bench Verified 已被 OpenAI 停报（04.18），不引具体分。
-- **深度调研**：Anthropic 多 Agent 比单 Agent 高 90.2%，token 约是聊天 15 倍，BrowseComp 上 token 用量一项解释 80% 的表现差异，“强”一部分是花钱换的（04.14、04.20）。OpenAI Deep Research 在 BrowseComp 51.5%（2025-04），页面注明**专门针对这类任务训练过**，不代表一般浏览能力；ChatGPT agent 自报 68.9%（2025-07）。早期问题：偏爱 SEO 内容农场、简单问题也派一堆子 Agent；人工测试能抓到自动评测漏掉的编造。
+- **深度调研**：Anthropic 多 Agent 比单 Agent 高 90.2%（[原文](https://www.anthropic.com/engineering/multi-agent-research-system)），token 约是聊天 15 倍，BrowseComp 上 token 用量一项解释 80% 的表现差异，“强”一部分是花钱换的（04.14、04.20）。OpenAI Deep Research 在 BrowseComp 51.5%（2025-04，[原文](https://openai.com/index/browsecomp/)），页面注明**专门针对这类任务训练过**，不代表一般浏览能力；ChatGPT agent 自报 68.9%（2025-07，[原文](https://openai.com/index/introducing-chatgpt-agent/)）。早期问题：偏爱 SEO 内容农场、简单问题也派一堆子 Agent；人工测试能抓到自动评测漏掉的编造。
 - **客服**：成败可以用“问题解决没有”衡量，所以适合做 Agent。难在稳：τ-bench 2024 年最好的模型零售域单次约 61%，连续 8 次都成不到 25%（04.18）。案例口径要看清：Klarna 2024-02 自报首月处理三分之二客服聊天、“相当于 700 名全职客服”；2025-05 CEO 在采访中说过度看重成本导致质量下降、重新招人工，随后又否认“撤退”（彭博原文付费墙，二手转述）。Intercom Fin 官方解决率 76%，口径是它参与的对话，厂商自报。
-- **电脑操作**：靠截图加鼠标键盘，任何界面都能用，代价是慢、贵、易错。ChatGPT agent（现已下线，由 ChatGPT Work 取代）当时同时给了可视浏览器、文本浏览器、终端、API 和连接器：**能走接口就不走界面**。OpenAI Operator（2025-01）已并入 ChatGPT agent（2025-07）。
+- **电脑操作**：靠截图加鼠标键盘，任何界面都能用，代价是慢、贵、易错。ChatGPT agent（现已下线，由 ChatGPT Work 取代）当时同时给了可视浏览器、文本浏览器、终端、API 和连接器：**能走接口就不走界面**。OpenAI Operator（2025-01，[原文](https://openai.com/index/introducing-operator/)）已并入 ChatGPT agent（2025-07，[原文](https://openai.com/index/introducing-chatgpt-agent/)）。
 
 ### 二、编程为什么最先做成；电脑操作难在哪
 
-**Anthropic 给的四条**（2024-12 附录）：代码能用自动测试验证；测试结果能当反馈，Agent 自己改到通过；问题定义清晰；质量能客观衡量。换成本章的话：**评分器是现成的**——04.18 要费力搭的“查终态”，编程里测试就是；04.21 说没有外部信号的自查靠不住，编程正好有。“可验证奖励”作为官方说法没查到。Anthropic 经济指数 2025-02：计算机与数学类（主要是软件开发）占 Claude 对话 37.2%，这是使用分布，不是“先成”的原因。
+**Anthropic 给的四条**（2024-12 附录）：代码能用自动测试验证；测试结果能当反馈，Agent 自己改到通过；问题定义清晰；质量能客观衡量（[原文](https://www.anthropic.com/engineering/building-effective-agents)）。换成本章的话：**评分器是现成的**——04.18 要费力搭的“查终态”，编程里测试就是；04.21 说没有外部信号的自查靠不住，编程正好有。“可验证奖励”作为官方说法没查到。Anthropic 经济指数 2025-02：计算机与数学类（主要是软件开发）占 Claude 对话 37.2%（[原文](https://www.anthropic.com/news/the-anthropic-economic-index)），这是使用分布，不是“先成”的原因。
 
 **判断法**：新场景先问结果能不能自动验证。能，Agent 自己迭代、成本低；不能，要靠模型评委或人，又贵又慢。心理支持例子：周报格式、PHQ-9 一致能程序验证，让 Agent 自己改；“作业难度合不合适”验证不了，要咨询师把关。
 
@@ -3321,7 +3321,7 @@ def check_rule_of_two(session):
 **电脑操作的分数变化**（OSWorld，操作真实桌面软件完成任务）：2024-04 论文最好的模型 12.24%、人类 72.36%（二手）；OpenAI 2025-01 是 38.1%；2026 年厂商自报约 85%，已超人类基线，榜单站自己跑出的最高约 82.6%（聚合站快照 2026-12-03，二手，核于 2026-12）。分数追平了，部署还难：
 - **看和点**：只能看截图，坐标要映射回真实屏幕，小按钮、长得像的元素容易点错，下拉框、滚动条、拖拽最难（Anthropic 文档）。
 - **长链条**（示意手算，假设每步独立）：每步 95% 对，20 步全对 0.95²⁰ ≈ **36%**。所以要检查点、每步验证（04.16），和 04.14 传话手算同理。能走接口就不走界面也是这个算术（虚构）：每步 98%，界面走 8 步 0.98⁸ ≈ 85.1%，精确接口 3 步 0.98³ ≈ 94.1%；现实里错误常相关，界面一改可能同时坏好几步。
-- **藏指令**：Anthropic 2025-11-24 公布，浏览器 Agent 加新防护后攻击成功率仍 1.4%～2.4%，官方说“远未解决”；它还往往同时具备 04.15 的致命三要素。
+- **藏指令**：Anthropic 2025-11-24 公布，浏览器 Agent 加新防护后攻击成功率仍 1.4%～2.4%（[原文](https://www.anthropic.com/research/prompt-injection-defenses)），官方说“远未解决”；它还往往同时具备 04.15 的致命三要素。
 - **撤不回**：下单、发邮件前用户确认；ChatGPT agent（现已下线）当时在邮箱等敏感网站要用户盯着（04.17）。
 - **榜单 vs 真实**：榜单是干净的沙箱任务、多为自报；真实网页有广告、弹窗、登录、验证码和藏起来的指令。
 
@@ -3333,7 +3333,7 @@ def check_rule_of_two(session):
 
 **被打断**：用户一插话，立刻停播、丢掉没播完的部分（开发者博客，二手）。编者推荐：对话记录只留用户实际听到的部分，否则模型以为说过的话用户其实没听到。停的只是声音：已经发出的外部动作（下单、转账）不会跟着撤销，要按工具回执和权限处理。
 
-**两种架构**：串联（识别 → 大模型 → 合成）每段可换、中间是文字，方便加护栏和记录，但延迟叠加、语气丢失；端到端（一个模型直接听说）延迟低、保留语气，OpenAI gpt-realtime（2025-08）音频推理测试 65.6% → 82.8%（厂商自报）。没有独立对比评测。
+**两种架构**：串联（识别 → 大模型 → 合成）每段可换、中间是文字，方便加护栏和记录，但延迟叠加、语气丢失；端到端（一个模型直接听说）延迟低、保留语气，OpenAI gpt-realtime（2025-08）音频推理测试 65.6% → 82.8%（厂商自报，[原文](https://openai.com/index/introducing-gpt-realtime/)）。没有独立对比评测。
 
 **对 harness 的影响**（编者推荐）：慢工具不让用户干等，先说“我查一下”、工具异步跑；思考力度调低（04.20）；确认改成口头复述金额、收件人（04.17）；评测加上延迟和打断场景，按噪声、口音、停顿分桶，测误打断率、首段音频时延和任务成功，端到端再听实际体验：人耳听到的等待、抢没抢话、识别和合成质量（Daily 讲者称）。心理支持语音版：来访者常长停顿（在想、在哭），按静音判断容易抢话，改按内容判断或调长静音时长；风险信号仍不进 Agent 流程、直接上报。
 
