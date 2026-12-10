@@ -4,7 +4,7 @@
 
 ## 文字内容：CC BY-NC-SA 4.0
 
-各章正文、面试题、知识地图（`0X-*/` 文件夹下的 `.md` 和 `.html`），以及 `目录.md`、`site/章节简介.md`、生成的网页 `site/index.html` 和 `site/0X_知识地图.html` 中的文字内容，采用 **知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议**（CC BY-NC-SA 4.0）授权。
+各章正文、面试题、知识地图（`0X-*/` 文件夹下的 `.md` 和 `.html`），以及 `目录.md`、`site/章节简介.md`、`images/` 下的网页截图、生成的网页 `site/index.html` 和 `site/0X_知识地图.html` 中的文字内容，采用 **知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议**（CC BY-NC-SA 4.0）授权。
 
 - 协议全文：<https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans>
 - 协议摘要：<https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans>
