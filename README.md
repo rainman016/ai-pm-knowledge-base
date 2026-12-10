@@ -1,6 +1,6 @@
 # AI 产品经理知识库
 
-一套写给 AI 产品经理的中文知识库：7 章、114 个知识点、408 道面试题，从产品方法、数据讲到大模型原理、Agent 开发、AI 产品方法、工程常识和行业前沿。每个知识点尽量用能手算的小例子讲清机制，再落到产品判断。
+一套写给 AI 产品经理的中文知识库：7 章、115 个知识点（含 6 篇章总览）、408 道面试题，从产品方法、数据讲到大模型原理、Agent 开发、AI 产品方法、工程常识和行业前沿。每个知识点尽量用能手算的小例子讲清机制，再落到产品判断。
 
 **在线阅读：[https://rainman016.github.io/ai-pm-knowledge-base/](https://rainman016.github.io/ai-pm-knowledge-base/)**　可以全库搜索，勾“已消化”记阅读进度，不用下载。
 
@@ -28,12 +28,12 @@
 | 章 | 一句话简介 | 正文 | 知识地图 | 面试题 |
 |---|---|---|---|---|
 | 01 产品方法 | 一个 AI 功能从“有人想要”到“上线后看效果、扩规模”，产品经理每一步做什么（13 个知识点） | [01_产品方法.md](01-product-methods/01_产品方法.md) | [01 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/01_知识地图.html) | [01_面试题.md](01-product-methods/01_面试题.md) |
-| 02 数据 | 把“好不好”变成算得清的数：指标口径、取数（SQL、Python）、漏斗留存、异动归因、A/B 实验，以及 AI 产品的模型、体验、业务三层指标和对话日志分析（10 个知识点） | [02_数据.md](02-data/02_数据.md) | [02 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/02_知识地图.html) | [02_面试题.md](02-data/02_面试题.md) |
-| 03 大模型原理 | 大模型内部怎么工作、能力和成本由什么决定，PM 怎么据此做选型、成本和风险判断（23 个知识点） | [03_大模型原理.md](03-llm-principles/03_大模型原理.md) | [03 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/03_知识地图.html) | [03_面试题.md](03-llm-principles/03_面试题.md) |
-| 04 Agent 开发 | 一个 Agent 从搭起来到能上线要过的六环：搭循环和工具、喂上下文、跑起来、评测和算账、组装成系统、拿真产品对照（22 个知识点＋收章总览） | [04_Agent开发.md](04-agent-development/04_Agent开发.md) | [04 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/04_知识地图.html) | [04_面试题.md](04-agent-development/04_面试题.md) |
-| 05 AI 产品方法 | AI 功能特有的产品活：给“好”定标准并测出来、定人和 AI 怎么分工、安全地放量上线、算清值不值、到客户现场落地（17 个知识点＋收章总览） | [05_AI产品方法.md](05-ai-product-methods/05_AI产品方法.md) | [05 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/05_知识地图.html) | [05_面试题.md](05-ai-product-methods/05_面试题.md) |
-| 06 行业与前沿 | AI 行业往哪走、对产品意味着什么：个人智能体（personal agent）、递归自我改进（RSI）、AI 硬件与具身智能（15 个知识点＋面试讲法） | [06_行业与前沿.md](06-industry-frontier/06_行业与前沿.md) | [06 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/06_知识地图.html) | [06_面试题.md](06-industry-frontier/06_面试题.md) |
-| 07 AI 实践与工程常识 | 一个 AI 功能从想法到“能跑、能上线、坏了能定位”的工程链路，以及怎样带 AI 编程工具把 Demo 做出来、验对（10 个知识点＋收章总览） | [07_AI实践与工程常识.md](07-ai-engineering-practice/07_AI实践与工程常识.md) | [07 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/07_知识地图.html) | [07_面试题.md](07-ai-engineering-practice/07_面试题.md) |
+| 02 数据 | 把“好不好”变成算得清的数：指标口径、取数（SQL、Python）、漏斗留存、异动归因、A/B 实验，以及 AI 产品的模型、体验、业务三层指标和对话日志分析（11 个知识点，含本章总览） | [02_数据.md](02-data/02_数据.md) | [02 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/02_知识地图.html) | [02_面试题.md](02-data/02_面试题.md) |
+| 03 大模型原理 | 大模型内部怎么工作、能力和成本由什么决定，PM 怎么据此做选型、成本和风险判断（23 个知识点，含本章总览） | [03_大模型原理.md](03-llm-principles/03_大模型原理.md) | [03 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/03_知识地图.html) | [03_面试题.md](03-llm-principles/03_面试题.md) |
+| 04 Agent 开发 | 一个 Agent 从搭起来到能上线要过的六环：搭循环和工具、喂上下文、跑起来、评测和算账、组装成系统、拿真产品对照（23 个知识点，含本章总览） | [04_Agent开发.md](04-agent-development/04_Agent开发.md) | [04 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/04_知识地图.html) | [04_面试题.md](04-agent-development/04_面试题.md) |
+| 05 AI 产品方法 | AI 功能特有的产品活：给“好”定标准并测出来、定人和 AI 怎么分工、安全地放量上线、算清值不值、到客户现场落地（18 个知识点，含本章总览） | [05_AI产品方法.md](05-ai-product-methods/05_AI产品方法.md) | [05 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/05_知识地图.html) | [05_面试题.md](05-ai-product-methods/05_面试题.md) |
+| 06 行业与前沿 | AI 行业往哪走、对产品意味着什么：个人智能体（personal agent）、递归自我改进（RSI）、AI 硬件与具身智能（16 个知识点，含总览与面试讲法） | [06_行业与前沿.md](06-industry-frontier/06_行业与前沿.md) | [06 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/06_知识地图.html) | [06_面试题.md](06-industry-frontier/06_面试题.md) |
+| 07 AI 实践与工程常识 | 一个 AI 功能从想法到“能跑、能上线、坏了能定位”的工程链路，以及怎样带 AI 编程工具把 Demo 做出来、验对（11 个知识点，含本章总览） | [07_AI实践与工程常识.md](07-ai-engineering-practice/07_AI实践与工程常识.md) | [07 知识地图](https://rainman016.github.io/ai-pm-knowledge-base/site/07_知识地图.html) | [07_面试题.md](07-ai-engineering-practice/07_面试题.md) |
 
 正文里的 04.3、05.14 这类编号是章节内知识点的编号，跨章引用可按编号到对应章节查找。
 
